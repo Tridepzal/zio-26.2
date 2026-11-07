@@ -6,7 +6,7 @@ workflow:
 
 build-client:
   stage: build
-  image: eclipse-temurin:25-jdk-noble
+  image: gradle:9.7.0-jdk25
   tags:
     - spectrum
   before_script:
