@@ -65,7 +65,9 @@ notify-discord:
       else
         message='The JAR exceeds the 20 MiB attachment limit. Download it from the linked GitLab pipeline.'
       fi
-      payload=$(printf '{"allowed_mentions":{"parse":[]},"embeds":[{"title":"New Open Zio build","url":"%s","description":"Commit `%s`. %s","color":8417535}]}' "$CI_PIPELINE_URL" "$CI_COMMIT_SHORT_SHA" "$message")
+      role_id=1568644775983456276
+      payload=$(printf '{"content":"<@&%s>","allowed_mentions":{"roles":["%s"]},"embeds":[{"title":"New Open Zio build","url":"%s","description":"Commit `%s`. %s","color":8417535}]}' \
+        "$role_id" "$role_id" "$CI_PIPELINE_URL" "$CI_COMMIT_SHORT_SHA" "$message")
 
       status=$(curl --silent --max-time 60 --output /dev/null --write-out '%{http_code}' \
         --form-string "payload_json=$payload" "$@" "${DISCORD_BUILD_WEBHOOK_URL}?wait=true") || {
