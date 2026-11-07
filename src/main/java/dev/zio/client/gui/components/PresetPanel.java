@@ -26,9 +26,9 @@ import dev.zio.client.settings.StringSetting;
 import dev.zio.client.settings.options.PresetCategory;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.awt.Desktop;
 import java.io.IOException;
 import java.nio.file.Path;
+import net.minecraft.util.Util;
 import org.apache.commons.lang3.SystemUtils;
 
 public class PresetPanel extends Panel {
@@ -235,13 +235,7 @@ public class PresetPanel extends Panel {
    private void openPresetLocation() {
       try {
          if (!SystemUtils.IS_OS_WINDOWS_10 && !SystemUtils.OS_NAME.startsWith("Windows 11")) {
-            Desktop.getDesktop()
-               .open(
-                  this.screen
-                     .getSelectedCategory()
-                     .getDirectory()
-                     .toFile()
-               );
+            Util.getPlatform().openPath(this.screen.getSelectedCategory().getDirectory());
          } else {
             Path path = this.screen
                .getSelectedCategory()
