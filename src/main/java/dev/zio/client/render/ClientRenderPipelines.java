@@ -108,6 +108,12 @@ public final class ClientRenderPipelines {
       )
       .withLocation("pipeline/gui_trigs")
       .build();
+   public static final RenderPipeline WORLD_TAG_QUADS = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+      .withLocation("pipeline/zio_world_tag_quads")
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withDepthWrite(false)
+      .withCull(false)
+      .build();
    public static final RenderPipeline WORLD_FILL = RenderPipeline.builder(
          RenderPipelines.DEBUG_FILLED_SNIPPET
       )
