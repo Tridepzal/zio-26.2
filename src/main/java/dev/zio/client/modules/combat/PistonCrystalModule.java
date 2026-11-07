@@ -26,7 +26,7 @@ import dev.zio.client.settings.ColorSetting;
 import dev.zio.client.settings.NumberSetting;
 import dev.zio.client.settings.Setting;
 import dev.zio.client.utils.ElapsedTimer;
-import dev.zio.client.utils.entity.EntityUtils;
+import dev.zio.client.utils.entity.PlayerStateUtils;
 import dev.zio.client.utils.entity.SwingAction;
 import dev.zio.client.utils.inventory.InventoryUtils;
 import dev.zio.client.utils.network.PacketSender;
@@ -161,7 +161,7 @@ public final class PistonCrystalModule extends Module {
       double distance = this.targetRangeSetting.getValue();
       for (Player candidate : ClientAccess.zioMinecraft.level.players()) {
          if (candidate == ClientAccess.zioMinecraft.player || candidate.isSpectator() || candidate.getHealth() <= 0.0F
-            || ClientContext.socialRegistry.isFriendPlayer(candidate) || !EntityUtils.hasCollisionBelow(candidate)) {
+            || ClientContext.socialRegistry.isFriendPlayer(candidate) || !PlayerStateUtils.hasArmor(candidate)) {
             continue;
          }
          double candidateDistance = ClientAccess.zioMinecraft.player.getEyePosition().distanceTo(candidate.position());
