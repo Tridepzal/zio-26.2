@@ -319,7 +319,7 @@ public final class PistonCrystalModule extends Module {
       if (InventoryUtils.findSwapSlot(Items.REDSTONE_BLOCK, this.alternativeSetting.getValue()).isFound()) {
          this.powerItem = Items.REDSTONE_BLOCK;
       } else if (InventoryUtils.findSwapSlot(Items.REDSTONE_TORCH, this.alternativeSetting.getValue()).isFound()) {
-         this.powerItem = Items.TORCH;
+         this.powerItem = Items.REDSTONE_TORCH;
       } else {
          this.powerItem = Items.AIR;
       }
