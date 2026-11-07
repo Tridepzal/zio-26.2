@@ -147,13 +147,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          guiScale = clientScreen.getGuiScale();
       }
 
-      return (int)(
-         (
-               ClientAccess.zioMinecraft.getWindow().getGuiScaledHeight()
-                  - (50)
-            )
-            / guiScale
-      );
+      return (int)((GuiScaleUtils.getBaseScaledHeight() - 50) / guiScale);
    }
 
    @Override
