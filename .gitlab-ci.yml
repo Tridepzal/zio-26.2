@@ -23,3 +23,46 @@ build-client:
     expire_in: 7 days
     paths:
       - dist/zio.jar
+
+notify-discord:
+  stage: .post
+  image: gradle:9.7.0-jdk25
+  tags:
+    - spectrum
+  needs:
+    - job: build-client
+      artifacts: true
+  environment:
+    name: discord-builds
+    action: prepare
+  allow_failure: true
+  script:
+    - |
+      if [ -z "${DISCORD_BUILD_WEBHOOK_URL:-}" ]; then
+        echo "Discord build webhook is not configured."
+        exit 0
+      fi
+      if ! printf '%s\n' "$DISCORD_BUILD_WEBHOOK_URL" | grep -Eq '^https://discord\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$'; then
+        echo "DISCORD_BUILD_WEBHOOK_URL must be a standard Discord webhook URL." >&2
+        exit 1
+      fi
+
+      test -s dist/zio.jar
+      set --
+      message='The client JAR is attached.'
+      if [ "$(wc -c < dist/zio.jar)" -le 10485760 ]; then
+        set -- --form 'files[0]=@dist/zio.jar;type=application/java-archive'
+      else
+        message='The JAR exceeds the Discord upload limit. Download it from the linked GitLab pipeline.'
+      fi
+      payload=$(printf '{"allowed_mentions":{"parse":[]},"embeds":[{"title":"New Open Zio build","url":"%s","description":"Commit `%s`. %s","color":8417535}]}' "$CI_PIPELINE_URL" "$CI_COMMIT_SHORT_SHA" "$message")
+
+      status=$(curl --silent --max-time 60 --output /dev/null --write-out '%{http_code}' \
+        --form-string "payload_json=$payload" "$@" "${DISCORD_BUILD_WEBHOOK_URL}?wait=true") || {
+        echo "Discord webhook request failed." >&2
+        exit 1
+      }
+      case "$status" in
+        2??) echo "Posted the Open Zio build to Discord." ;;
+        *) echo "Discord rejected the build notification (HTTP $status)." >&2; exit 1 ;;
+      esac
