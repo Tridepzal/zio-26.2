@@ -111,7 +111,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs += ['-proc:none']
     options.fork = true
-    options.forkOptions.memoryMaximumSize = '4g'
+    options.forkOptions.memoryMaximumSize = providers.environmentVariable('CI').isPresent() ? '384m' : '4g'
 }
 
 tasks.named('remapJar') {

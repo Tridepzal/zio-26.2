@@ -1,0 +1,24 @@
+workflow:
+  auto_cancel:
+    on_new_commit: none
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+
+build-client:
+  stage: build
+  image: eclipse-temurin:25-jdk-noble
+  tags:
+    - spectrum
+  before_script:
+    - sed -i 's|http://|https://|g' /etc/apt/sources.list.d/ubuntu.sources
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends openjdk-21-jdk-headless
+  script:
+    - ./gradlew build --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx800m
+    - mkdir -p dist
+    - cp "build/libs/zio-$(sed -n 's/^version=//p' gradle.properties).jar" dist/zio.jar
+  artifacts:
+    access: all
+    expire_in: 7 days
+    paths:
+      - dist/zio.jar

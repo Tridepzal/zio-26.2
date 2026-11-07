@@ -18,7 +18,13 @@ Never miss our projects again: https://discord.com/invite/W2cEqSf8eK
 
 - https://youtu.be/2k92c_UstgY
 
+# Download
+
+[Latest successful build of Open Zio](https://git.spectrum.best/SpectrumDevs/open-zio/-/jobs/artifacts/main/raw/dist/zio.jar?job=build-client) for Minecraft 1.21.11.
+
 # Building
+
+Run Gradle with JDK 25 and have JDK 21 installed for the client toolchain.
 
 ```
 ./gradlew build
@@ -30,4 +36,4 @@ or for Windows:
 .\gradlew build
 ```
 
-- Build artifact can be found in builds/libs/
+The built JAR is in `build/libs/`.
