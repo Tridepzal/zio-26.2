@@ -18,10 +18,6 @@ Never miss our projects again: https://discord.com/invite/W2cEqSf8eK
 
 - https://youtu.be/2k92c_UstgY
 
-# Mirror
-
-- https://git.spectrum.best/SpectrumDevs/open-zio
-
 # Building
 
 ```
