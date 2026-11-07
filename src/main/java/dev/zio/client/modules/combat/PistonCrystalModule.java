@@ -122,19 +122,29 @@ public final class PistonCrystalModule extends Module {
       }
       this.stageTracker.update();
       this.selectPowerItem();
-      this.target = this.selectTarget();
-      if (this.target == null) {
+      Player nextTarget = this.selectTarget();
+      if (nextTarget != this.target) {
          this.plan = null;
          this.resetStages();
+         this.target = nextTarget;
+      }
+      if (this.target == null || multiTask.shouldPauseModule(this)) {
          return;
       }
-      if (multiTask.shouldPauseModule(this)) {
+
+      PistonCrystalPlan nextPlan = this.planner.findPlan(this.target);
+      if (nextPlan == null) {
+         // A piston head can make the original crystal cell invalid for placement after a push.
+         if (this.plan != null && this.powerPlaced && this.crystalPlaced
+            && this.stageTracker.isPending(PistonCrystalStageTracker.Kind.CRYSTAL, this.plan.crystalPosition())) {
+            this.attackCrystals(false);
+         } else {
+            this.plan = null;
+            this.resetStages();
+         }
          return;
       }
-      this.plan = this.planner.findPlan(this.target);
-      if (this.plan == null) {
-         return;
-      }
+      this.plan = nextPlan;
       if (this.pistonPlaced && this.crystalPlaced && this.powerPlaced && this.cycleTimer.hasElapsed(this.delaySetting.getValue())) {
          this.resetStages();
       }
