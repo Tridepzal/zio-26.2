@@ -50,10 +50,10 @@ notify-discord:
       test -s dist/zio.jar
       set --
       message='The client JAR is attached.'
-      if [ "$(wc -c < dist/zio.jar)" -le 10485760 ]; then
+      if [ "$(wc -c < dist/zio.jar)" -le 20971520 ]; then
         set -- --form 'files[0]=@dist/zio.jar;type=application/java-archive'
       else
-        message='The JAR exceeds the Discord upload limit. Download it from the linked GitLab pipeline.'
+        message='The JAR exceeds the 20 MiB attachment limit. Download it from the linked GitLab pipeline.'
       fi
       payload=$(printf '{"allowed_mentions":{"parse":[]},"embeds":[{"title":"New Open Zio build","url":"%s","description":"Commit `%s`. %s","color":8417535}]}' "$CI_PIPELINE_URL" "$CI_COMMIT_SHORT_SHA" "$message")
 
