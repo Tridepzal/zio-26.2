@@ -41,8 +41,8 @@ notify-discord:
   script:
     - |
       if [ -z "${DISCORD_BUILD_WEBHOOK_URL:-}" ]; then
-        echo "Discord build webhook is not configured."
-        exit 0
+        echo "Discord build webhook is missing or overridden with an empty value." >&2
+        exit 1
       fi
       if ! printf '%s\n' "$DISCORD_BUILD_WEBHOOK_URL" | grep -Eq '^https://discord\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$'; then
         echo "DISCORD_BUILD_WEBHOOK_URL must be a standard Discord webhook URL." >&2
