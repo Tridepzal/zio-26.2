@@ -195,7 +195,7 @@ public final class ClientRenderPipelines {
       .withDepthWrite(false)
       .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
       .withBlend(BlendFunction.TRANSLUCENT)
-      .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
+      .withVertexFormat(DefaultVertexFormat.EMPTY, Mode.TRIANGLES)
       .build();
    public static final RenderPipeline BLIT_LIGHTNING = RenderPipeline.builder(
 
@@ -207,7 +207,7 @@ public final class ClientRenderPipelines {
       .withDepthWrite(false)
       .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
       .withBlend(BlendFunction.LIGHTNING)
-      .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
+      .withVertexFormat(DefaultVertexFormat.EMPTY, Mode.TRIANGLES)
       .build();
    public static final RenderPipeline BLIT_PREMULTIPLIED_ALPHA = RenderPipeline.builder(
 
@@ -219,7 +219,7 @@ public final class ClientRenderPipelines {
       .withDepthWrite(false)
       .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
       .withBlend(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA)
-      .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
+      .withVertexFormat(DefaultVertexFormat.EMPTY, Mode.TRIANGLES)
       .build();
    public static final RenderPipeline BLIT_NO_BLEND = RenderPipeline.builder(
 
@@ -231,7 +231,7 @@ public final class ClientRenderPipelines {
       .withDepthWrite(false)
       .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
       .withoutBlend()
-      .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
+      .withVertexFormat(DefaultVertexFormat.EMPTY, Mode.TRIANGLES)
       .build();
    public static final RenderPipeline AMBIENCE = RenderPipeline.builder(
 
