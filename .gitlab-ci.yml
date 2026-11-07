@@ -51,7 +51,17 @@ notify-discord:
       set --
       message='The client JAR is attached.'
       if [ "$(wc -c < dist/zio.jar)" -le 20971520 ]; then
-        set -- --form 'files[0]=@dist/zio.jar;type=application/java-archive'
+        zio_version=$(sed -n 's/^version=//p' gradle.properties)
+        mc_version=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+        for version in "$zio_version" "$mc_version"; do
+          case "$version" in
+            ''|*[!A-Za-z0-9._+-]*)
+              echo "Invalid Open Zio or Minecraft version in gradle.properties." >&2
+              exit 1 ;;
+          esac
+        done
+        filename="zio-$zio_version-$mc_version-$CI_COMMIT_SHORT_SHA.jar"
+        set -- --form "files[0]=@dist/zio.jar;type=application/java-archive;filename=$filename"
       else
         message='The JAR exceeds the 20 MiB attachment limit. Download it from the linked GitLab pipeline.'
       fi
