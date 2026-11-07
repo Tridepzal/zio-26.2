@@ -27,6 +27,8 @@ build-client:
 notify-discord:
   stage: .post
   image: gradle:9.7.0-jdk25
+  variables:
+    GIT_DEPTH: '0'
   tags:
     - spectrum
   needs:
@@ -48,26 +50,24 @@ notify-discord:
       fi
 
       test -s dist/zio.jar
+      zio_version=$(sed -n 's/^version=//p' gradle.properties)
+      mc_version=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+      for version in "$zio_version" "$mc_version"; do
+        case "$version" in
+          ''|*[!A-Za-z0-9._+-]*)
+            echo "Invalid Open Zio or Minecraft version in gradle.properties." >&2
+            exit 1 ;;
+        esac
+      done
       set --
-      message='The client JAR is attached.'
+      download_url=''
       if [ "$(wc -c < dist/zio.jar)" -le 20971520 ]; then
-        zio_version=$(sed -n 's/^version=//p' gradle.properties)
-        mc_version=$(sed -n 's/^minecraft_version=//p' gradle.properties)
-        for version in "$zio_version" "$mc_version"; do
-          case "$version" in
-            ''|*[!A-Za-z0-9._+-]*)
-              echo "Invalid Open Zio or Minecraft version in gradle.properties." >&2
-              exit 1 ;;
-          esac
-        done
         filename="zio-$zio_version-$mc_version-$CI_COMMIT_SHORT_SHA.jar"
         set -- --form "files[0]=@dist/zio.jar;type=application/java-archive;filename=$filename"
       else
-        message='The JAR exceeds the 20 MiB attachment limit. Download it from the linked GitLab pipeline.'
+        download_url="$CI_PIPELINE_URL"
       fi
-      role_id=1568644775983456276
-      payload=$(printf '{"content":"<@&%s>","allowed_mentions":{"roles":["%s"]},"embeds":[{"title":"New Open Zio build","url":"%s","description":"Commit `%s`. %s","color":8417535}]}' \
-        "$role_id" "$role_id" "$CI_PIPELINE_URL" "$CI_COMMIT_SHORT_SHA" "$message")
+      payload=$(python3 .gitlab/discord-build-message.py "$zio_version" "$mc_version" "$download_url")
 
       status=$(curl --silent --max-time 60 --output /dev/null --write-out '%{http_code}' \
         --form-string "payload_json=$payload" "$@" "${DISCORD_BUILD_WEBHOOK_URL}?wait=true") || {
