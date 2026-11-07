@@ -15,7 +15,7 @@ build-client:
     - mkdir -p /tmp/zio-jdk21
     - tar --extract --gzip --no-same-owner --strip-components=1 --file=/tmp/zio-jdk21.tar.gz --directory=/tmp/zio-jdk21
   script:
-    - ./gradlew build --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx800m -Porg.gradle.java.installations.paths=/tmp/zio-jdk21
+    - ./gradlew build --no-daemon --max-workers=1 -Dorg.gradle.jvmargs="-Xmx1100m -XX:+UseSerialGC" -Porg.gradle.java.installations.paths=/tmp/zio-jdk21
     - mkdir -p dist
     - cp "build/libs/zio-$(sed -n 's/^version=//p' gradle.properties).jar" dist/zio.jar
   artifacts:
