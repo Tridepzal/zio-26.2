@@ -549,10 +549,8 @@ public class SpeedMineModule extends Module {
       if (this.extraBreakTarget != null) {
          BlockPos extraPosition = this.extraBreakTarget.getPosition();
          BlockState extraState = ClientAccess.zioMinecraft.level.getBlockState(extraPosition);
-         Boolean alternativeEnabled = this.alternativeSetting.getValue();
-         boolean allowInventoryTools = !alternativeEnabled;
          int extraToolSlot = InventoryUtils.findBestToolSlot(
-            extraPosition, allowInventoryTools);
+            extraPosition, this.alternativeSetting.getValue());
          ItemStack extraTool = ClientAccess.zioMinecraft.player.getInventory().getItem(extraToolSlot);
          boolean extraOnGround = ClientAccess.zioMinecraft.player.onGround();
          double extraProgress = WorldUtils.getBreakProgress(
@@ -1036,7 +1034,7 @@ public class SpeedMineModule extends Module {
                   BlockPos toolSearchPosition = this.miningPos;
 
                   toolSlot = InventoryUtils.findBestToolSlot(
-                     toolSearchPosition, true);
+                     toolSearchPosition, false);
                   if (toolSlot != selectedSlot) {
                      if (this.swapBackSetting.getValue()) {
                         this.previousSelectedSlot = selectedSlot;
@@ -1145,10 +1143,8 @@ public class SpeedMineModule extends Module {
 
       if ((WorldUtils.canMineBlock(currentMiningPosition))) {
          BlockPos toolSearchPosition = this.miningPos;
-         Boolean alternativeEnabled = this.alternativeSetting.getValue();
-         boolean allowInventoryTools = !alternativeEnabled;
          this.bestToolSlot = InventoryUtils.findBestToolSlot(
-            toolSearchPosition, allowInventoryTools);
+            toolSearchPosition, this.alternativeSetting.getValue());
       } else {
          if ((this.rebreakSetting.getValue()).isNone()) {
             reset(this);
@@ -1199,9 +1195,8 @@ public class SpeedMineModule extends Module {
                   int extraPreviousSlot = ClientAccess.zioMinecraft.player.getInventory().getSelectedSlot();
 
                   currentMiningPosition = this.extraBreakTarget.getPosition();
-                  boolean allowExtraInventoryTools = !useExtraInventorySwap;
                   int extraToolSlot = InventoryUtils.findBestToolSlot(
-                     currentMiningPosition, allowExtraInventoryTools);
+                     currentMiningPosition, useExtraInventorySwap);
                   if (useExtraInventorySwap) {
                      InventoryUtils.swapIntoSelectedSlot(extraToolSlot);
                   } else {
@@ -1637,10 +1632,8 @@ public class SpeedMineModule extends Module {
       }
 
       BlockPos miningPosition = this.miningPos;
-      Boolean alternativeEnabled = this.alternativeSetting.getValue();
-      boolean allowInventoryTools = !alternativeEnabled;
-
-      int bestToolSlot = InventoryUtils.findBestToolSlot(miningPosition, allowInventoryTools);
+      int bestToolSlot = InventoryUtils.findBestToolSlot(
+         miningPosition, this.alternativeSetting.getValue());
       int selectedSlot = ClientAccess.zioMinecraft.player.getInventory().getSelectedSlot();
       ItemStack tool = ClientAccess.zioMinecraft.player.getInventory().getItem(bestToolSlot);
       BlockState state = ClientAccess.zioMinecraft.level.getBlockState(blockPos);
