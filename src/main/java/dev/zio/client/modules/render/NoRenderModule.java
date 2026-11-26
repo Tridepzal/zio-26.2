@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.render;
 
+import net.minecraft.world.entity.EntityTypes;
 import java.util.Set;
 
 import dev.zio.client.ClientAccess;
@@ -475,7 +476,7 @@ public class NoRenderModule extends Module {
          event.cancel();
       }
       if (event.getPacket() instanceof ClientboundAddEntityPacket spawn) {
-         if (spawn.getType() == EntityType.END_CRYSTAL) {
+         if (spawn.getType() == EntityTypes.END_CRYSTAL) {
             double x = spawn.getX();
             double y = spawn.getY();
             double z = spawn.getZ();

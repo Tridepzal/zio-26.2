@@ -27,7 +27,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -51,7 +51,7 @@ public class PlayerModelModule extends HudWidgetModule {
 
    @Override
    public void renderContent(PoseStack poses) {
-      Camera camera = ClientAccess.zioMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.zioMinecraft.gameRenderer.mainCamera();
       if (camera.position() != null) {
          LocalPlayer player = ClientAccess.zioMinecraft.player;
          Quaternionf quaternion = new Quaternionf();
@@ -90,11 +90,11 @@ public class PlayerModelModule extends HudWidgetModule {
       float modelX = modelTranslation.x;
       poses.translate(modelX, modelY, modelZ);
       poses.mulPose(rotation);
-      Lighting lighting = ClientAccess.zioMinecraft.gameRenderer.getLighting();
+      Lighting lighting = ClientAccess.zioMinecraft.gameRenderer.lighting();
       Entry entityLightingEntry = Entry.ENTITY_IN_UI;
       lighting.setupFor(entityLightingEntry);
-      SubmitNodeStorage submitNodes = ClientAccess.zioMinecraft.gameRenderer.getSubmitNodeStorage();
-      CameraRenderState cameraState = ClientAccess.zioMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+      SubmitNodeStorage submitNodes = RenderUtils.getLevelSubmitNodeStorage();
+      CameraRenderState cameraState = ClientAccess.zioMinecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
       Minecraft clientForEntityRenderer = Minecraft.getInstance();
       EntityRenderDispatcher entityRenderer = clientForEntityRenderer.getEntityRenderDispatcher();
       float partialTick = RenderUtils.getPartialTick();
@@ -105,7 +105,7 @@ public class PlayerModelModule extends HudWidgetModule {
          .flushEntities();
       poses.popPose();
       GameRenderer rendererForItemLighting = ClientAccess.zioMinecraft.gameRenderer;
-      lighting = rendererForItemLighting.getLighting();
+      lighting = rendererForItemLighting.lighting();
       Entry itemLightingEntry = Entry.ITEMS_FLAT;
       lighting.setupFor(itemLightingEntry);
       RenderTargetUtils.restoreRenderTargets();

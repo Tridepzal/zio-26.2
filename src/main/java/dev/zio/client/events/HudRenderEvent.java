@@ -10,12 +10,12 @@
 package dev.zio.client.events;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class HudRenderEvent extends CancellableEvent {
    private static final HudRenderEvent INSTANCE = new HudRenderEvent();
    protected PoseStack poseStack;
-   protected GuiGraphics guiGraphics;
+   protected GuiGraphicsExtractor guiGraphics;
    protected float partialTick;
 
    public PoseStack getPoseStack() {
@@ -26,12 +26,12 @@ public class HudRenderEvent extends CancellableEvent {
       return this.partialTick;
    }
 
-   public GuiGraphics getGuiGraphics() {
+   public GuiGraphicsExtractor getGuiGraphics() {
       return this.guiGraphics;
    }
 
    public static HudRenderEvent create(
-      PoseStack poses, GuiGraphics graphics, float partialTick
+      PoseStack poses, GuiGraphicsExtractor graphics, float partialTick
    ) {
       INSTANCE.poseStack = poses;
       INSTANCE.partialTick = partialTick;
@@ -44,7 +44,7 @@ public class HudRenderEvent extends CancellableEvent {
       private static final HudRenderEvent.Before INSTANCE = new HudRenderEvent.Before();
 
       public static HudRenderEvent.Before create(
-         PoseStack poses, GuiGraphics graphics, float partialTick
+         PoseStack poses, GuiGraphicsExtractor graphics, float partialTick
       ) {
          INSTANCE.poseStack = poses;
          INSTANCE.partialTick = partialTick;
@@ -58,7 +58,7 @@ public class HudRenderEvent extends CancellableEvent {
       private static final HudRenderEvent.Unconditional INSTANCE = new HudRenderEvent.Unconditional();
 
       public static HudRenderEvent.Unconditional create(
-         PoseStack poses, GuiGraphics graphics, float partialTick
+         PoseStack poses, GuiGraphicsExtractor graphics, float partialTick
       ) {
          INSTANCE.poseStack = poses;
          INSTANCE.partialTick = partialTick;

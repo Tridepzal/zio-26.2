@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.combat;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.AuraAttackEvent;
@@ -314,8 +315,8 @@ public final class AuraModule extends Module {
          this.sendAttack(capturedAttackTarget);
 
          boolean useMagnet = this.magnetSetting.getValue()
-         && this.target.getType() != EntityType.CREEPER
-         && this.target.getType() != EntityType.END_CRYSTAL;
+         && this.target.getType() != EntityTypes.CREEPER
+         && this.target.getType() != EntityTypes.END_CRYSTAL;
 
          if (this.rotateSetting.getValue() && useMagnet) {
             float[] rotations = RotationManager.getRotationsToEntity(this.target);
@@ -353,7 +354,7 @@ public final class AuraModule extends Module {
          if (attackRange == null) {
             return 3.0F;
          } else {
-            return attackRange.maxRange();
+            return attackRange.maxReach();
          }
       } else {
          return rangeSetting.getValue();
@@ -546,7 +547,7 @@ public final class AuraModule extends Module {
       if (RotationManager.is2b2tMode() && RotationManager.isMovementSyncEnabled() && wasSprinting && changeSprint) {
          changeSprint = false;
       }
-      if (target.getType() == EntityType.END_CRYSTAL) {
+      if (target.getType() == EntityTypes.END_CRYSTAL) {
          changeSprint = false;
       }
       if (changeSprint) {

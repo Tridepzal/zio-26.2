@@ -13,7 +13,7 @@ import dev.zio.client.utils.network.PacketSender;
 
 import dev.zio.client.ClientAccess;
 
-import com.viaversion.viafabricplus.protocoltranslator.ProtocolTranslator;
+import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.protocol.packet.PacketType;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
@@ -66,7 +66,7 @@ public final class ProtocolCompatibility {
 
    private static final class LegacyPackets {
       private static void setSneaking(boolean sneaking) {
-         UserConnection connection = ProtocolTranslator.getPlayNetworkUserConnection();
+         UserConnection connection = ViaFabricPlus.getImpl().getPlayNetworkUserConnection();
          PacketType packetType = ServerboundPackets1_21_5.PLAYER_COMMAND;
          PacketWrapper packet = PacketWrapper.create(packetType, connection);
          VarIntType entityIdType = Types.VAR_INT;

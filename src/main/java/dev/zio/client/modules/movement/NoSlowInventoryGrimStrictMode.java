@@ -33,7 +33,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.world.entity.player.Input;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 
 public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
@@ -94,9 +94,9 @@ public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
       int containerId = event.getContainerId();
       int slotId = event.getSlotId();
       int button = event.getButton();
-      ClickType clickType = event.getClickType();
+      ContainerInput clickType = event.getClickType();
       this.queueOrRunAction(() -> {
-         ClientAccess.zioMinecraft.gameMode.handleInventoryMouseClick(containerId, slotId, button, clickType, ClientAccess.zioMinecraft.player);
+         ClientAccess.zioMinecraft.gameMode.handleContainerInput(containerId, slotId, button, clickType, ClientAccess.zioMinecraft.player);
       });
       event.cancel();
    }
@@ -117,7 +117,7 @@ public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
       }
       this.inputActive = this.hasPlayerInput();
       boolean keepPendingFlush = false;
-      if (this.inputActive && ClientAccess.zioMinecraft.screen instanceof AbstractContainerScreen) {
+      if (this.inputActive && ClientAccess.zioMinecraft.gui.screen() instanceof AbstractContainerScreen) {
          ItemStack cursorStack = InventoryUtils.getCarriedStack();
          keepPendingFlush = !cursorStack.isEmpty();
       }
@@ -142,7 +142,7 @@ public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
    }
 
    private boolean canQueueInCurrentScreen() {
-      if (ClientAccess.zioMinecraft.screen instanceof AbstractContainerScreen screen) {
+      if (ClientAccess.zioMinecraft.gui.screen() instanceof AbstractContainerScreen screen) {
          if (!this.noSlow.containersSetting.getValue()) {
             return screen.getMenu() == ClientAccess.zioMinecraft.player.inventoryMenu;
          }

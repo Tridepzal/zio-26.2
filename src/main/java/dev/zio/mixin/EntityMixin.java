@@ -9,6 +9,12 @@
 
 package dev.zio.mixin;
 
+import net.minecraft.world.level.block.SlimeBlock;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityFluidInteraction;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.zio.client.utils.math.MathConstants;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -105,18 +111,30 @@ public abstract class EntityMixin implements EntityMotionAccess {
       }
    }
 
-   @ModifyExpressionValue(
-      method = "updateFluidHeightAndDoFluidPushing",
+   // Since 26.1 bouncing uses Block#getBounceRestitution instead of SlimeBlock#bounceUp.
+   @ModifyReturnValue(method = "getBlockBounciness", at = @At("RETURN"))
+   private double suppressSlimeBounce(double originalBounciness, @Local(argsOnly = true) Block onBlock) {
+      if (onBlock instanceof SlimeBlock
+         && noSlowModule != null
+         && noSlowModule.isToggled()
+         && noSlowModule.slimeSetting.getValue()
+         && noSlowModule.noSlimeBounceSetting.getValue()) {
+         return 0.0;
+      }
+
+      return originalBounciness;
+   }
+
+   // 26.1 moved fluid currents into EntityFluidInteraction; skipping applyCurrentTo drops the push.
+   @WrapWithCondition(
+      method = "updateFluidInteraction",
       at = @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/world/level/material/FluidState;getFlow(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/Vec3;"
+         target = "Lnet/minecraft/world/entity/EntityFluidInteraction;applyCurrentTo(Lnet/minecraft/tags/TagKey;Lnet/minecraft/world/entity/Entity;D)V"
       )
    )
-   private Vec3 modifyFluidPush(Vec3 originalPush) {
-      return velocityModule.isToggled()
-            && velocityModule.liquidsSetting.getValue()
-         ? Vec3.ZERO
-         : originalPush;
+   private boolean modifyFluidPush(EntityFluidInteraction interaction, TagKey<Fluid> fluid, Entity entity, double scale) {
+      return !(velocityModule.isToggled() && velocityModule.liquidsSetting.getValue());
    }
 
    @ModifyExpressionValue(method = "pick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewVector(F)Lnet/minecraft/world/phys/Vec3;"))

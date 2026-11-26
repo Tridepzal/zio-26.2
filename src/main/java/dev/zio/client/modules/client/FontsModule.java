@@ -52,7 +52,7 @@ public class FontsModule extends Module {
 
    private static final Runnable RELOAD_RENDERER = () -> {
       if (ClientAccess.zioMinecraft.player != null
-         || ClientAccess.zioMinecraft.screen instanceof ClientScreen) {
+         || ClientAccess.zioMinecraft.gui.screen() instanceof ClientScreen) {
          FontRenderer.INSTANCE.setRenderer(FontRenderer.INSTANCE.createRenderer());
       }
    };

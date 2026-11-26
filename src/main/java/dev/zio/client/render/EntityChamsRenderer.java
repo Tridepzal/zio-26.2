@@ -9,6 +9,7 @@
 
 package dev.zio.client.render;
 
+import dev.zio.client.render.compat.FeatureRendering;
 import dev.zio.client.events.EventStage;
 import dev.zio.client.utils.entity.SidePlayer;
 
@@ -19,7 +20,7 @@ import dev.zio.client.events.ModelFeatureRendererRenderModelEvent;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import com.mojang.blaze3d.PrimitiveTopology;
 import java.awt.Color;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.animal.frog.FrogModel;
@@ -31,9 +32,8 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -41,19 +41,10 @@ import net.minecraft.world.phys.Vec3;
 
 public final class EntityChamsRenderer implements ClientAccess {
    public static final MeshBuffer fillMesh = MeshBuffer.create()
-      .setFormat(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+      .setFormat(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
    public static final MeshBuffer outlineMesh = MeshBuffer.create()
-      .setFormat(Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
+      .setFormat(PrimitiveTopology.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
    private static final SubmitNodeStorage submitNodes = new SubmitNodeStorage();
-   private static final FeatureRenderDispatcher featureDispatcher = new FeatureRenderDispatcher(
-      submitNodes,
-      ClientAccess.zioMinecraft.getBlockRenderer(),
-      ChamsBufferSource.INSTANCE,
-      ClientAccess.zioMinecraft.getAtlasManager(),
-      NoOpOutlineBufferSource.INSTANCE,
-      DiscardingBufferSource.INSTANCE,
-      ClientAccess.zioMinecraft.font
-   );
    static Color fillColor;
    static Color outlineColor;
    private static float lineWidth;
@@ -135,9 +126,9 @@ public final class EntityChamsRenderer implements ClientAccess {
 
    public static void renderEntity(PoseStack poses, Entity entity) {
       renderingEntity = true;
-      CameraRenderState cameraState = ClientAccess.zioMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+      CameraRenderState cameraState = ClientAccess.zioMinecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
       Vec3 cameraPosition = ClientAccess.zioMinecraft.gameRenderer
-         .getMainCamera()
+         .mainCamera()
          .position();
       float partialTick = RenderUtils.getPartialTick();
       if (entity instanceof SidePlayer) {
@@ -158,8 +149,7 @@ public final class EntityChamsRenderer implements ClientAccess {
       poses.translate(renderX, renderY, renderZ);
       renderer.submit(renderState, poses, submitNodes, cameraState);
       poses.popPose();
-      featureDispatcher.renderAllFeatures();
-      submitNodes.endFrame();
+      FeatureRendering.renderInto(submitNodes, ChamsBufferSource.INSTANCE);
       renderingEntity = false;
    }
 

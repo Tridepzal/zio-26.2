@@ -9,6 +9,7 @@
 
 package dev.zio.client.gui.registry;
 
+import net.minecraft.world.entity.EntityTypes;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -94,7 +95,7 @@ final class RegistryEntryCatalog {
    }
 
    private static List<EntityType<?>> createEntityEntries() {
-      return List.of(EntityType.LLAMA, EntityType.MULE, EntityType.DONKEY, EntityType.ITEM_FRAME, EntityType.ITEM, EntityType.ENDER_PEARL);
+      return List.of(EntityTypes.LLAMA, EntityTypes.MULE, EntityTypes.DONKEY, EntityTypes.ITEM_FRAME, EntityTypes.ITEM, EntityTypes.ENDER_PEARL);
    }
 
    @SafeVarargs

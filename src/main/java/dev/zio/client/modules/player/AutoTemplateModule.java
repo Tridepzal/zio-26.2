@@ -32,14 +32,15 @@ import net.minecraft.client.gui.screens.inventory.SmithingScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Repairable;
 
 
 public final class AutoTemplateModule extends Module {
-   private static final ItemStack DIAMOND_REPAIR_ITEM = new ItemStack(Items.DIAMOND);
+   // Created lazily: item stacks cannot be built before registries are bound (26.1+).
+   private static ItemStack diamondRepairItem;
    private static final Comparator<ItemStack> MATERIAL_ORDER = Comparator.comparing(stack -> stack.is(Items.NETHERITE_INGOT));
    private final Setting<Set<Item>> templatesSetting;
    private final Setting<Set<Item>> materialsSetting;
@@ -59,7 +60,7 @@ public final class AutoTemplateModule extends Module {
 
    @EventHandler
    private void onPlayerTick(LocalPlayerPreTickEvent event) {
-      if (this.isWorldUnavailable() || !(ClientAccess.zioMinecraft.screen instanceof SmithingScreen)) return;
+      if (this.isWorldUnavailable() || !(ClientAccess.zioMinecraft.gui.screen() instanceof SmithingScreen)) return;
       AbstractContainerMenu menu = ClientAccess.zioMinecraft.player.containerMenu;
       if (!this.actionTimer.hasElapsed((this.delaySetting.getValue()).longValue())) return;
       if (!menu.getSlot(3).getItem().isEmpty()) {
@@ -143,13 +144,13 @@ public final class AutoTemplateModule extends Module {
    }
 
    private void quickMove(AbstractContainerMenu menu, int slot) {
-      InventoryUtils.clickSlot(menu.containerId, slot, 0, ClickType.QUICK_MOVE);
+      InventoryUtils.clickSlot(menu.containerId, slot, 0, ContainerInput.QUICK_MOVE);
       this.actionTimer.reset();
    }
 
    private boolean isEligibleItem(ItemStack stack) {
       if (!(stack.get(DataComponents.REPAIRABLE) instanceof Repairable repairable)
-         || !repairable.isValidRepairItem(DIAMOND_REPAIR_ITEM)) return false;
+         || !repairable.isValidRepairItem(diamondRepairItem == null ? (diamondRepairItem = new ItemStack(Items.DIAMOND)) : diamondRepairItem)) return false;
       ItemsChoice choice = this.itemsSetting.getValue();
       return choice != ItemsChoice.TOOLS && stack.has(DataComponents.EQUIPPABLE)
          || choice != ItemsChoice.ARMOR && stack.has(DataComponents.TOOL);

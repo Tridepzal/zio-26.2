@@ -9,6 +9,7 @@
 
 package dev.zio.mixin;
 
+import net.minecraft.world.damagesource.DamageSource;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
@@ -175,9 +176,12 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
          || !sprintModule.keepSetting.getValue();
    }
 
-   @WrapWithCondition(method = "causeExtraKnockback", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDD)V"))
+   @WrapWithCondition(
+      method = "causeExtraKnockback",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V")
+   )
    private boolean allowSimulatedPlayerKnockback(
-      LivingEntity entity, double strength, double directionX, double directionZ
+      LivingEntity entity, double strength, double directionX, double directionZ, DamageSource damageSource, float damage, boolean comesFromEffect
    ) {
       return !((Object)this instanceof FakeplayerCommand.SimulatedPlayer)
          || entity != ClientAccess.zioMinecraft.player;

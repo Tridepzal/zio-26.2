@@ -9,6 +9,7 @@
 
 package dev.zio.client.utils.inventory;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import com.mojang.serialization.Lifecycle;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,8 +41,17 @@ public final class CustomItemRegistries {
    private CustomItemRegistries() {
    }
 
+   private static boolean installed;
+
    public static void initialize() {
-      registryInstallers.forEach(RegistryInstaller::installContents);
+      // Item components are only bound once a world's data is loaded (26.1+), so the filtered
+      // registries are filled the first time a level is present.
+      ClientTickEvents.END_CLIENT_TICK.register(client -> {
+         if (!installed && client.level != null) {
+            installed = true;
+            registryInstallers.forEach(RegistryInstaller::installContents);
+         }
+      });
    }
 
    private static DefaultedRegistry createDeferredRegistry(

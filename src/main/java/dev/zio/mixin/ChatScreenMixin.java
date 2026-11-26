@@ -9,6 +9,7 @@
 
 package dev.zio.mixin;
 
+import net.minecraft.client.gui.components.ChatComponent;
 import dev.zio.client.utils.math.MathConstants;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -31,9 +32,9 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.client.GuiMessage.Line;
+import net.minecraft.client.multiplayer.chat.GuiMessage.Line;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -70,7 +71,7 @@ public abstract class ChatScreenMixin extends Screen {
    private void resetChatLineAnimations(CallbackInfo callback) {
       if (betterChatModule.alwaysSetting.getValue()
          && betterChatModule.isAnimationEnabled()) {
-         for (Line line : Minecraft.getInstance().gui.getChat().trimmedMessages) {
+         for (Line line : Minecraft.getInstance().gui.hud.getChat().trimmedMessages) {
             ((ChatLineAccess)(Object)line)
                .getProgress()
                .setValue(
@@ -81,16 +82,16 @@ public abstract class ChatScreenMixin extends Screen {
       }
    }
 
-   @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"))
+   @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"))
    private boolean allowChatInputBackgroundFill(
-      GuiGraphics graphics, int left, int top, int right, int bottom, int color
+      GuiGraphicsExtractor graphics, int left, int top, int right, int bottom, int color
    ) {
       return false;
    }
 
-   @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"))
+   @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
    private boolean allowChatSuperclassRender(
-      Screen screen, GuiGraphics graphics, int mouseX, int mouseY, float partialTick
+      Screen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick
    ) {
       return hudModule.getChatInputOffset()
             / 12.0F
@@ -98,11 +99,11 @@ public abstract class ChatScreenMixin extends Screen {
    }
 
    @Inject(
-      method = "render",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/CommandSuggestions;render(Lnet/minecraft/client/gui/GuiGraphics;II)V", shift = Shift.BEFORE)
+      method = "extractRenderState",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/CommandSuggestions;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V", shift = Shift.BEFORE)
    )
    private void updateInlineCommandSuggestion(
-      GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
+      GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
    ) {
       String commandInput = this.input.getValue();
       if (!commandInput.startsWith(CommandRegistry.getPrefix())) {
@@ -165,7 +166,7 @@ public abstract class ChatScreenMixin extends Screen {
          && fontsModule.chatSetting.getValue()) {
          int screenHeight = this.minecraft.getWindow().getGuiScaledHeight();
          FontActiveTextCollector.ClickableStyleFinder styleFinder = new FontActiveTextCollector.ClickableStyleFinder(mouseEvent.x(), mouseEvent.y(), this.insertionClickMode());
-         this.minecraft.gui.getChat().captureClickableText(styleFinder, screenHeight, this.minecraft.gui.getGuiTicks(), true);
+         this.minecraft.gui.hud.getChat().captureClickableText(styleFinder, screenHeight, this.minecraft.gui.hud.getGuiTicks(), ChatComponent.DisplayMode.FOREGROUND);
          return styleFinder.result();
       } else {
          return originalStyle;

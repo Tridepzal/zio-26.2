@@ -15,7 +15,7 @@ import dev.zio.client.events.EventHandler;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import com.mojang.blaze3d.PrimitiveTopology;
 import java.awt.Color;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
@@ -218,10 +218,10 @@ public final class WorldBoxRenderer implements ClientAccess {
          WorldBoxRenderer.class
       );
       fillVertices.setFormat(
-         Mode.QUADS, DefaultVertexFormat.POSITION_COLOR
+         PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR
       );
       lineVertices.setFormat(
-         Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH
+         PrimitiveTopology.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH
       );
    }
 

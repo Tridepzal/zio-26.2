@@ -23,8 +23,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.ActiveTextCollector.Parameters;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.GuiGraphics.HoveredTextEffects;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractor.HoveredTextEffects;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -37,19 +37,19 @@ import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(GuiGraphics.class)
+@Mixin(GuiGraphicsExtractor.class)
 public abstract class GuiGraphicsMixin {
    @Unique
    private boolean renderingPreviewItemCount;
    private static TooltipsModule tooltips = ClientContext.getModule(TooltipsModule.class);
 
    @Shadow
-   public abstract void renderItemCount(Font font, ItemStack stack, int x, int y, @Nullable String countText);
+   protected abstract void itemCount(Font font, ItemStack stack, int x, int y, @Nullable String countText);
 
    @Shadow
    protected abstract Parameters createDefaultTextParameters(float opacity);
 
-   @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemBar(Lnet/minecraft/world/item/ItemStack;II)V"), method = "renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V")
+   @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemBar(Lnet/minecraft/world/item/ItemStack;II)V"), method = "itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V")
    private void renderContainerItemPreview(
       Font font, ItemStack stack, int x, int y, @Nullable String countText, CallbackInfo callback
    ) {
@@ -60,12 +60,12 @@ public abstract class GuiGraphicsMixin {
          if (preview.containerStack() != stack || preview.previewStack() == null) {
             continue;
          }
-         tooltips.renderItemPreview((GuiGraphics)(Object)this, preview.previewStack(), x, y);
+         tooltips.renderItemPreview((GuiGraphicsExtractor)(Object)this, preview.previewStack(), x, y);
          break;
       }
    }
 
-   @Inject(method = "renderItemCount", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "itemCount", at = @At("HEAD"), cancellable = true)
    private void renderEmptyPreviewItemCount(
       Font font, ItemStack stack, int x, int y, String countText, CallbackInfo callback
    ) {
@@ -73,7 +73,7 @@ public abstract class GuiGraphicsMixin {
          return;
       }
       this.renderingPreviewItemCount = true;
-      this.renderItemCount(font, stack, x, y, ChatFormatting.RED + "0");
+      this.itemCount(font, stack, x, y, ChatFormatting.RED + "0");
       callback.cancel();
       this.renderingPreviewItemCount = false;
    }
@@ -82,7 +82,7 @@ public abstract class GuiGraphicsMixin {
       method = "setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;)V",
       at = @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/gui/GuiGraphics;setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;Z)V",
+         target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;Z)V",
          shift = Shift.BEFORE
       ),
       cancellable = true
@@ -96,12 +96,12 @@ public abstract class GuiGraphicsMixin {
       }
    }
 
-   @Inject(method = "textRenderer(Lnet/minecraft/client/gui/GuiGraphics$HoveredTextEffects;Ljava/util/function/Consumer;)Lnet/minecraft/client/gui/ActiveTextCollector;", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "textRenderer(Lnet/minecraft/client/gui/GuiGraphicsExtractor$HoveredTextEffects;Ljava/util/function/Consumer;)Lnet/minecraft/client/gui/ActiveTextCollector;", at = @At("HEAD"), cancellable = true)
    private void overrideChatTextCollector(
       HoveredTextEffects hoverEffects, Consumer submission, CallbackInfoReturnable<ActiveTextCollector> callback
    ) {
       if (FontActiveTextCollector.customChatTextEnabled) {
-         FontActiveTextCollector collector = new FontActiveTextCollector(this.createDefaultTextParameters(1.0F), (GuiGraphics)(Object)this, hoverEffects, submission);
+         FontActiveTextCollector collector = new FontActiveTextCollector(this.createDefaultTextParameters(1.0F), (GuiGraphicsExtractor)(Object)this, hoverEffects, submission);
          callback.setReturnValue(collector);
       }
    }

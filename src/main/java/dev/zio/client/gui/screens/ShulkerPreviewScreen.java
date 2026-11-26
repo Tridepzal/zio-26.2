@@ -11,7 +11,7 @@ package dev.zio.client.gui.screens;
 
 import dev.zio.client.ClientAccess;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -29,9 +29,9 @@ public class ShulkerPreviewScreen extends ShulkerBoxScreen implements ClientAcce
    }
 
    @Override
-   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       renderingPreview = true;
-      super.render(graphics, mouseX, mouseY, partialTick);
+      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
       renderingPreview = false;
    }
 
@@ -44,7 +44,7 @@ public class ShulkerPreviewScreen extends ShulkerBoxScreen implements ClientAcce
       int keyCode = event.key();
       if (keyCode == 256) {
          Screen capturedParent = this.parentScreen;
-         ClientAccess.zioMinecraft.setScreen(capturedParent);
+         ClientAccess.zioMinecraft.gui.setScreen(capturedParent);
          return true;
       } else {
          return super.keyPressed(event);

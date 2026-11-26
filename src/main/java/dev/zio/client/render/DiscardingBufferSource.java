@@ -12,7 +12,7 @@ package dev.zio.client.render;
 import dev.zio.client.utils.inventory.NoOpVertexConsumer;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+import dev.zio.client.render.compat.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 public class DiscardingBufferSource extends BufferSource {

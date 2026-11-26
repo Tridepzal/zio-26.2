@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.combat;
 
+import net.minecraft.network.protocol.Packet;
 import dev.zio.client.utils.inventory.InventoryUtils;
 import dev.zio.client.utils.network.InteractPacketUtils;
 import dev.zio.client.utils.world.BlockInteractionUtils;
@@ -146,7 +147,7 @@ public class LegacyCrystalModule extends Module {
          }
       }
 
-      if (event.getPacket() instanceof ServerboundInteractPacket interaction) {
+      if (event.getPacket() instanceof Packet<?> interaction && InteractPacketUtils.isEntityPacket(interaction)) {
          if (this.optimizerSetting.getValue()) {
             if (InteractPacketUtils.getAction(interaction) == InteractPacketUtils.Action.ATTACK) {
                if (InteractPacketUtils.getEntity(interaction) instanceof EndCrystal) {

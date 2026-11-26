@@ -56,7 +56,7 @@ public final class AntiCheatMovementHandler implements ClientAccess {
       }
 
       if (packet != null) {
-         boolean inventoryScreenWithPlayerMenu = ClientAccess.zioMinecraft.screen instanceof AbstractContainerScreen
+         boolean inventoryScreenWithPlayerMenu = ClientAccess.zioMinecraft.gui.screen() instanceof AbstractContainerScreen
             && ClientAccess.zioMinecraft.player.containerMenu
                == ClientAccess.zioMinecraft.player.inventoryMenu;
          if (!packet.hasRotation() && !inventoryScreenWithPlayerMenu) {

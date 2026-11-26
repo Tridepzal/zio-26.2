@@ -10,6 +10,7 @@
 package dev.zio.client.modules.render;
 
 
+import dev.zio.client.render.compat.ImmediateDraw;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.utils.world.WorldUtils;
 import dev.zio.client.events.LocalPlayerTickEvent;
@@ -31,9 +32,9 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.Tesselator;
+import dev.zio.client.render.compat.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import com.mojang.blaze3d.PrimitiveTopology;
 import java.awt.Color;
 import java.util.function.Predicate;
 import net.minecraft.client.renderer.MappableRingBuffer;
@@ -109,7 +110,7 @@ public class SkyboxModule extends Module {
    public void drawShaderQuad() {
       Tesselator tesselatorCapture = Tesselator.getInstance();
       VertexFormat positionFormat = DefaultVertexFormat.POSITION;
-      Mode quadMode = Mode.QUADS;
+      PrimitiveTopology quadMode = PrimitiveTopology.QUADS;
       BufferBuilder buffer = tesselatorCapture.begin(quadMode, positionFormat);
 
       buffer.addVertex(-1.0F, -1.0F, 0.0F);
@@ -121,7 +122,7 @@ public class SkyboxModule extends Module {
       buffer.addVertex(1.0F, -1.0F, 0.0F);
       RenderType renderTypeCapture = ClientRenderTypes.entityShader();
       MeshData mesh = buffer.buildOrThrow();
-      renderTypeCapture.draw(mesh);
+      ImmediateDraw.draw(renderTypeCapture, mesh);
    }
 
    public boolean isCurrentDimensionEnabled() {

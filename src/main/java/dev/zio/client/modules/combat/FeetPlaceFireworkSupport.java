@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.combat;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.PacketEvent;
@@ -230,7 +231,7 @@ public final class FeetPlaceFireworkSupport implements ClientAccess {
       long receivedAt = System.currentTimeMillis();
       Packet packet = event.getPacket();
       if (packet instanceof ClientboundAddEntityPacket itemPacket) {
-         if (itemPacket.getType() == EntityType.ITEM) {
+         if (itemPacket.getType() == EntityTypes.ITEM) {
             double itemX = itemPacket.getX();
             double itemY = itemPacket.getY();
             double itemZ = itemPacket.getZ();

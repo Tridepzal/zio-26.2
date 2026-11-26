@@ -22,18 +22,18 @@ public final class RenderStateManager {
    private static final List<RenderState> registeredStates = new ObjectArrayList<>();
    public static final RenderState BLENDED_SMOOTH_LINES = entering -> {
       if (entering) {
-         GlStateManager._enableBlend();
+         GlStateManager._enableBlend(0);
          GL32C.glEnable(GL32C.GL_LINE_SMOOTH);
       } else {
          GL32C.glDisable(GL32C.GL_LINE_SMOOTH);
-         GlStateManager._disableBlend();
+         GlStateManager._disableBlend(0);
       }
    };
    public static final RenderState THROUGH_WALLS = entering -> {
       if (entering) {
          GlStateManager._depthMask(false);
          GlStateManager._disableDepthTest();
-         GL20C.glDepthRange(0.0, 0.1);
+         GL20C.glDepthRange(0.9, 1.0);
       } else {
          GlStateManager._depthMask(true);
          GlStateManager._enableDepthTest();
@@ -43,12 +43,12 @@ public final class RenderStateManager {
    public static final RenderState POLYGON_OFFSET = entering -> {
       if (entering) {
          GlStateManager._enablePolygonOffset();
-         GlStateManager._polygonOffset(1.0F,-5e+05F);
-         GlStateManager._enableBlend();
+         GlStateManager._polygonOffset(-1.0F, 5e+05F);
+         GlStateManager._enableBlend(0);
          GlStateManager._disableCull();
       } else {
-         GlStateManager._polygonOffset(1.0F, 500000.0F);
-         GlStateManager._disableBlend();
+         GlStateManager._polygonOffset(0.0F, 0.0F);
+         GlStateManager._disableBlend(0);
          GlStateManager._enableCull();
          GlStateManager._disablePolygonOffset();
       }

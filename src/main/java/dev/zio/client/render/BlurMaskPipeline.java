@@ -16,7 +16,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 public class BlurMaskPipeline extends ShaderPipeline {
 
    public BlurMaskPipeline() {
-      super(ClientAccess.zioMinecraft.getMainRenderTarget());
+      super(ClientAccess.zioMinecraft.gameRenderer.mainRenderTarget());
 
       CompiledShaderProgram program = CompiledShaderProgram.fromResources("base.vert", "multi/blur_mask.frag");
       ShaderStage verticalStage = new BlurMaskPipeline.DirectionalStage(

@@ -20,7 +20,7 @@ public record AntiPhasePlacement(
    AABB bounds
 ) {
    public Vec3 getHitPosition() {
-      Vec3 supportCenter = this.supportPosition.getCenter();
+      Vec3 supportCenter = Vec3.atCenterOf(this.supportPosition);
 
       return supportCenter.relative(this.direction, 0.5D);
    }

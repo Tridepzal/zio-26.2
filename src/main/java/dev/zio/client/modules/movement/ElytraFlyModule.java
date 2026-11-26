@@ -10,6 +10,7 @@
 package dev.zio.client.modules.movement;
 
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.LivingEntityRotationEvent;
@@ -65,7 +66,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Input;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -271,10 +272,10 @@ public class ElytraFlyModule extends Module {
       int originalMenuSlot = elytraSlot;
       if (inventorySwapRequired) {
          elytraSlot = 0;
-         InventoryUtils.clickSlot(originalMenuSlot, 0, ClickType.SWAP);
+         InventoryUtils.clickSlot(originalMenuSlot, 0, ContainerInput.SWAP);
       }
 
-      InventoryUtils.clickSlot(6, elytraSlot, ClickType.SWAP);
+      InventoryUtils.clickSlot(6, elytraSlot, ContainerInput.SWAP);
       try {
          this.startFallFlyingWithPacket();
          if (this.fireworkUsePending && this.fireworkUseTimer.hasElapsedAndReset(150L)) {
@@ -292,9 +293,9 @@ public class ElytraFlyModule extends Module {
             this.durabilitySwapTimer.reset();
          }
       } finally {
-         InventoryUtils.clickSlot(6, elytraSlot, ClickType.SWAP);
+         InventoryUtils.clickSlot(6, elytraSlot, ContainerInput.SWAP);
          if (inventorySwapRequired) {
-            InventoryUtils.clickSlot(originalMenuSlot, 0, ClickType.SWAP);
+            InventoryUtils.clickSlot(originalMenuSlot, 0, ContainerInput.SWAP);
          }
       }
    }
@@ -516,7 +517,7 @@ public class ElytraFlyModule extends Module {
 
    @EventHandler
    private void onIncomingPacket(PacketEvent.Receive event) {
-      if (event.getPacket() instanceof ClientboundAddEntityPacket packet && packet.getType() == EntityType.FIREWORK_ROCKET) {
+      if (event.getPacket() instanceof ClientboundAddEntityPacket packet && packet.getType() == EntityTypes.FIREWORK_ROCKET) {
          Vec3 rocketPosition = new Vec3(packet.getX(), packet.getY(), packet.getZ());
          if (rocketPosition.distanceToSqr(ClientAccess.zioMinecraft.player.position()) <= 36.0D) {
             this.durabilitySwapTimer.reset();

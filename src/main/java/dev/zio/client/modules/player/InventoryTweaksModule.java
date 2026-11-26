@@ -30,7 +30,7 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTab.Type;
@@ -51,7 +51,7 @@ public class InventoryTweaksModule extends Module {
    private void onDropKey(InputPressEvent event) {
       if (!this.lockSlotSetting.getValue() || this.isWorldUnavailable() || event.isMouse()) return;
       var dropKey = ((KeyMappingAccessor)ClientAccess.zioMinecraft.options.keyDrop).getKey();
-      if (dropKey.getValue() != event.getCode() || ClientAccess.zioMinecraft.screen != null) return;
+      if (dropKey.getValue() != event.getCode() || ClientAccess.zioMinecraft.gui.screen() != null) return;
       if (ClientAccess.zioMinecraft.player.getMainHandItem().getMaxStackSize() != 1 || !this.dropTimer.hasElapsed(300L)) return;
       this.dropTimer.reset();
       event.cancel();
@@ -60,7 +60,7 @@ public class InventoryTweaksModule extends Module {
    private int getClickSlotId(Slot slot) {
       CreativeModeTab selectedTab = CreativeModeInventoryScreen.selectedTab;
       boolean inventoryTab = Type.INVENTORY == selectedTab.getType();
-      if (ClientAccess.zioMinecraft.screen instanceof CreativeModeInventoryScreen && inventoryTab) {
+      if (ClientAccess.zioMinecraft.gui.screen() instanceof CreativeModeInventoryScreen && inventoryTab) {
          return slot.getContainerSlot();
       }
       return slot.index;
@@ -93,18 +93,18 @@ public class InventoryTweaksModule extends Module {
    @EventHandler
    private void onMinecraftRunTickEvent(MinecraftRunTickEvent unusedEvent) {
       Boolean fastMoveEnabled = this.fastMoveSetting.getValue();
-      if (!fastMoveEnabled || !(ClientAccess.zioMinecraft.screen instanceof AbstractContainerScreen)) {
+      if (!fastMoveEnabled || !(ClientAccess.zioMinecraft.gui.screen() instanceof AbstractContainerScreen)) {
          return;
       }
-      if ((this.onlyContainerSetting.getValue()) && !(ClientAccess.zioMinecraft.screen instanceof ContainerScreen)
-         && !(ClientAccess.zioMinecraft.screen instanceof ShulkerBoxScreen)) {
+      if ((this.onlyContainerSetting.getValue()) && !(ClientAccess.zioMinecraft.gui.screen() instanceof ContainerScreen)
+         && !(ClientAccess.zioMinecraft.gui.screen() instanceof ShulkerBoxScreen)) {
          return;
       }
       ItemStack carriedStack = ClientAccess.zioMinecraft.player.containerMenu.getCarried();
       if (!carriedStack.isEmpty()) {
          return;
       }
-      Slot focusedSlot = ((AbstractContainerScreenAccessor)ClientAccess.zioMinecraft.screen).zio$getFocusedSlot();
+      Slot focusedSlot = ((AbstractContainerScreenAccessor)ClientAccess.zioMinecraft.gui.screen()).zio$getFocusedSlot();
       if (focusedSlot == null) {
          return;
       }
@@ -126,9 +126,9 @@ public class InventoryTweaksModule extends Module {
          MultiPlayerGameMode gameMode = ClientAccess.zioMinecraft.gameMode;
          int containerId = ClientAccess.zioMinecraft.player.containerMenu.containerId;
          int clickedSlotId = this.getClickSlotId(focusedSlot);
-         ClickType clickType = ClickType.QUICK_MOVE;
+         ContainerInput clickType = ContainerInput.QUICK_MOVE;
          LocalPlayer clickPlayer = ClientAccess.zioMinecraft.player;
-         gameMode.handleInventoryMouseClick(containerId, clickedSlotId, mouseButton, clickType, clickPlayer);
+         gameMode.handleContainerInput(containerId, clickedSlotId, mouseButton, clickType, clickPlayer);
          this.lastQuickMovedSlotId = this.getClickSlotId(focusedSlot);
       }
    }

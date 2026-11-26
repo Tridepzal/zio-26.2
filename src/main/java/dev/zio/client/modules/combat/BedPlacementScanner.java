@@ -234,7 +234,7 @@ public class BedPlacementScanner implements ClientAccess {
          return null;
       }
 
-      Vec3 explosionCenterSnapshot = headPosition.getCenter();
+      Vec3 explosionCenterSnapshot = Vec3.atCenterOf(headPosition);
 
       AABB damageBounds = this.module.getDamageBounds(target);
       LivingEntity damageTarget = target;
@@ -246,7 +246,7 @@ public class BedPlacementScanner implements ClientAccess {
          return null;
       }
 
-      explosionCenterSnapshot = headPosition.getCenter();
+      explosionCenterSnapshot = Vec3.atCenterOf(headPosition);
       LocalPlayer selfPlayer = ClientAccess.zioMinecraft.player;
 
       float selfDamage = DamageUtils.getBedDamage(explosionCenterSnapshot, selfPlayer);
@@ -258,7 +258,7 @@ public class BedPlacementScanner implements ClientAccess {
 
       if (this.hitPoint == null) {
          if (!this.module.rotateSetting.getValue()) {
-            Vec3 fallbackCenterSnapshot = footPosition.getCenter();
+            Vec3 fallbackCenterSnapshot = Vec3.atCenterOf(footPosition);
 
             Direction fallbackDirection = supportDirection;
             Vec3 fallbackCenter = fallbackCenterSnapshot;

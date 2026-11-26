@@ -18,8 +18,8 @@ import dev.zio.client.ClientContext;
 import dev.zio.client.access.ChatLineAccess;
 import dev.zio.client.access.ChatGraphicsXOffset;
 import dev.zio.client.modules.render.NoRenderModule;
-import net.minecraft.client.GuiMessage.Line;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessage.Line;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent.ChatGraphicsAccess;
 import net.minecraft.util.FormattedCharSequence;
@@ -32,7 +32,7 @@ public class ChatComponent1Mixin {
    private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
    private static final BetterChatModule betterChatModule = ClientContext.getModule(BetterChatModule.class);
 
-   @ModifyExpressionValue(method = "accept", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/GuiMessage$Line;tag()Lnet/minecraft/client/GuiMessageTag;"))
+   @ModifyExpressionValue(method = "accept", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;tag()Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;"))
    private GuiMessageTag hideMessageIndicator(GuiMessageTag originalTag) {
       return noRenderModule.isToggled()
             && noRenderModule.messageIndicatorSetting.getValue()

@@ -190,7 +190,7 @@ public class AutoFarmModule extends Module {
    private Direction findHarvestFace(BlockPos position) {
       LocalPlayer player = ClientAccess.zioMinecraft.player;
       Vec3 eyePosition = player.getEyePosition();
-      ClipBlockStateContext clipContext = new ClipBlockStateContext(eyePosition, position.getCenter(), state -> true);
+      ClipBlockStateContext clipContext = new ClipBlockStateContext(eyePosition, Vec3.atCenterOf(position), state -> true);
       ClientLevel level = ClientAccess.zioMinecraft.level;
       Direction hitFace = level.isBlockInLine(clipContext).getDirection();
 
@@ -370,7 +370,7 @@ public class AutoFarmModule extends Module {
       BlockPos position, InventoryUtils.SwapSlot plantingItem
    ) {
       InventoryUtils.swapTo(plantingItem);
-      BlockHitResult hitResult = new BlockHitResult(position.getCenter(), Direction.UP, position, false);
+      BlockHitResult hitResult = new BlockHitResult(Vec3.atCenterOf(position), Direction.UP, position, false);
       MultiPlayerGameMode gameMode = ClientAccess.zioMinecraft.gameMode;
       LocalPlayer player = ClientAccess.zioMinecraft.player;
       InteractionHand hand = plantingItem.hand();
@@ -382,7 +382,7 @@ public class AutoFarmModule extends Module {
       this.actionsThisTick++;
       if (this.rotateSetting.getValue()) {
          RotationManager rotationManager = ClientContext.rotationManager;
-         Vec3 targetCenter = position.getCenter();
+         Vec3 targetCenter = Vec3.atCenterOf(position);
 
          float[] targetRotation = RotationManager.getRotationsToPosition(targetCenter);
          byte rotationPriority = 0;
@@ -480,7 +480,7 @@ public class AutoFarmModule extends Module {
       timer.reset();
       if (this.rotateSetting.getValue()) {
          RotationManager rotationManager = ClientContext.rotationManager;
-         Vec3 targetCenter = position.getCenter();
+         Vec3 targetCenter = Vec3.atCenterOf(position);
 
          float[] targetRotation = RotationManager.getRotationsToPosition(
             targetCenter);

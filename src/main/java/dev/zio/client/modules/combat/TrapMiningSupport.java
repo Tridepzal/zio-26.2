@@ -87,7 +87,7 @@ public final class TrapMiningSupport {
       }
 
       Vec3 eyeSnapshot = ClientAccess.zioMinecraft.player.getEyePosition();
-      Vec3 blockCenter = miningPos.getCenter();
+      Vec3 blockCenter = Vec3.atCenterOf(miningPos);
       double distance = eyeSnapshot.distanceTo(blockCenter);
 
       Float configuredRange = this.trapModule.rangeSetting.getValue();

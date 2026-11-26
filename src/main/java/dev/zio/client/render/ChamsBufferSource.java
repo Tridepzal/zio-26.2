@@ -13,7 +13,7 @@ import dev.zio.client.utils.inventory.NoOpVertexConsumer;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+import dev.zio.client.render.compat.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.rendertype.OutputTarget;
 import net.minecraft.client.renderer.rendertype.RenderType;
 

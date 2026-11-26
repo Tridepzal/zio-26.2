@@ -216,7 +216,7 @@ public class TrailsModule extends Module {
       if (!this.isWorldUnavailable()) {
          Boolean renderEnabled = this.renderSetting.getValue();
          if (renderEnabled) {
-            RenderTarget mainTarget = ClientAccess.zioMinecraft.getMainRenderTarget();
+            RenderTarget mainTarget = ClientAccess.zioMinecraft.gameRenderer.mainRenderTarget();
             RenderTarget maskTarget = MaskShaderRenderer.MASK_TARGET;
             Setting<Color> maskColor = this.colorSetting;
             RenderUtils.clearColor(

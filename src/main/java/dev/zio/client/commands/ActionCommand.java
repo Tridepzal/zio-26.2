@@ -113,7 +113,7 @@ public class ActionCommand extends Command {
 
             Runnable attackAction = () -> ((MinecraftAccessor)ClientAccess.zioMinecraft)
                .attack();
-            if (ClientAccess.zioMinecraft.screen instanceof ChatScreen) {
+            if (ClientAccess.zioMinecraft.gui.screen() instanceof ChatScreen) {
                this.scheduleRotationTask(attackAction);
             } else {
                attackAction.run();
@@ -132,7 +132,7 @@ public class ActionCommand extends Command {
 
             Runnable interactAction = () -> ((MinecraftAccessor)ClientAccess.zioMinecraft)
                .interact();
-            if (ClientAccess.zioMinecraft.screen instanceof ChatScreen) {
+            if (ClientAccess.zioMinecraft.gui.screen() instanceof ChatScreen) {
                this.scheduleRotationTask(interactAction);
             } else {
                interactAction.run();
@@ -190,7 +190,7 @@ public class ActionCommand extends Command {
       if (equippable != null) {
          LocalPlayer playerForType = ClientAccess.zioMinecraft.player;
          EntityType playerType = playerForType.getType();
-         if (equippable.canBeEquippedBy(playerType)) {
+         if (equippable.canBeEquippedBy(playerType.builtInRegistryHolder())) {
             return true;
          }
       }

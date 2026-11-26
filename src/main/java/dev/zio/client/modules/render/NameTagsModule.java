@@ -10,6 +10,8 @@
 package dev.zio.client.modules.render;
 
 
+import dev.zio.client.render.compat.ImmediateDraw;
+import dev.zio.client.utils.chat.ChatFormattingCompat;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.commands.FakeplayerCommand;
@@ -57,7 +59,7 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import com.mojang.blaze3d.PrimitiveTopology;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.awt.Color;
@@ -572,7 +574,7 @@ public class NameTagsModule extends Module {
             String plainItemName = ChatFormatting.stripFormatting(formattedItemName);
             Rarity itemRarity = namedItem.getRarity();
             ChatFormatting rarityFormatting = itemRarity.color();
-            Integer nullableRarityRgb = rarityFormatting.getColor();
+            Integer nullableRarityRgb = ChatFormattingCompat.getColor(rarityFormatting);
             int rarityRgb;
             if (nullableRarityRgb == null) {
                rarityRgb = -1;
@@ -600,7 +602,7 @@ public class NameTagsModule extends Module {
    private void onWorldRender(WorldRenderEvent.Overlay event) {
       RenderTarget renderTarget = (RenderTarget)NAME_TAG_RENDER_TARGET.get();
       (RenderUtils.getEntityBuffers()).endBatch();
-      Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.mainCamera()).position();
       for (Entity entity : this.visibleEntities) {
          float partialTick = RenderUtils.getPartialTick();
          double interpolationPartialTick = partialTick;
@@ -641,9 +643,9 @@ public class NameTagsModule extends Module {
          );
          MeshData overlayMeshData = this.overlayMesh
             .build();
-         overlayRenderTypeSnapshot.draw(overlayMeshData);
+         ImmediateDraw.draw(overlayRenderTypeSnapshot, overlayMeshData);
       }
-      Lighting lightingSnapshot = ClientAccess.zioMinecraft.gameRenderer.getLighting();
+      Lighting lightingSnapshot = ClientAccess.zioMinecraft.gameRenderer.lighting();
       com.mojang.blaze3d.platform.Lighting.Entry flatLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.ITEMS_FLAT;
       lightingSnapshot.setupFor(flatLightingEntry);
       ShaderModule shaderSnapshot = shader;
@@ -656,7 +658,7 @@ public class NameTagsModule extends Module {
       } else {
          NameTagItemRenderer.flush();
       }
-      lightingSnapshot = ClientAccess.zioMinecraft.gameRenderer.getLighting();
+      lightingSnapshot = ClientAccess.zioMinecraft.gameRenderer.lighting();
       com.mojang.blaze3d.platform.Lighting.Entry levelLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.LEVEL;
       lightingSnapshot.setupFor(levelLightingEntry);
       originalGlint = (Double)glintOptionSnapshot.get();
@@ -680,7 +682,7 @@ public class NameTagsModule extends Module {
             continue;
          }
          GameRenderer gameRenderer = ClientAccess.zioMinecraft.gameRenderer;
-         Vec3 cameraPositionSnapshot = (gameRenderer.getMainCamera()).position();
+         Vec3 cameraPositionSnapshot = (gameRenderer.mainCamera()).position();
          Vec3 entityPositionSnapshot = entity.position();
          float distance = Vec3Utils.horizontalDistance(cameraPositionSnapshot, entityPositionSnapshot);
          Integer maximumRange = this.rangeSetting.getValue();
@@ -693,7 +695,7 @@ public class NameTagsModule extends Module {
          }
       }
       this.visibleEntities.sort(Comparator.comparingDouble(sortedEntity -> {
-         Vec3 sortCameraPositionSnapshot = (ClientAccess.zioMinecraft.gameRenderer.getMainCamera()).position();
+         Vec3 sortCameraPositionSnapshot = (ClientAccess.zioMinecraft.gameRenderer.mainCamera()).position();
          Vec3 sortEntityPosition = sortedEntity.position();
          return -sortCameraPositionSnapshot.distanceToSqr(sortEntityPosition);
       }));
@@ -747,7 +749,7 @@ public class NameTagsModule extends Module {
       float scaledEntityHeight = entityHeight * modelHeightScale;
       float anchorHeight = scaledEntityHeight + 0.5F;
       float configuredTagScale = this.scaleSetting.getValue();
-      Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.mainCamera()).position();
       float renderPartialTick = RenderUtils.getPartialTick();
       Vec3 interpolatedPosition = entity.getPosition(renderPartialTick);
       double scaleAsDouble = configuredTagScale;
@@ -981,7 +983,7 @@ public class NameTagsModule extends Module {
          return option.isExpanded();
       }));
       this.overlayMesh = MeshBuffer.create()
-         .setFormat(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+         .setFormat(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
       this.itemOverlayColor = new Color(153,69,58);
       this.visibleEntities = new ObjectArrayList<>();
       this.equipmentItems = new ObjectArrayList<>(6);

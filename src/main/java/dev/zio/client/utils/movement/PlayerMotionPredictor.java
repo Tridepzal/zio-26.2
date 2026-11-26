@@ -161,7 +161,7 @@ public final class PlayerMotionPredictor implements ClientAccess {
       ArrayList<VoxelShape> collisions = new ArrayList<>(
          ClientAccess.zioMinecraft.level.getEntityCollisions(this.player, bounds.expandTowards(x, y, z))
       );
-      collisions.addAll(Entity.collectColliders(this.player, ClientAccess.zioMinecraft.level, collisions, bounds.expandTowards(x, y, z)));
+      collisions.addAll(Entity.collectAllColliders(this.player, ClientAccess.zioMinecraft.level, bounds.expandTowards(x, y, z)));
       return resolveMovement(bounds, collisions, x, y, z);
    }
 

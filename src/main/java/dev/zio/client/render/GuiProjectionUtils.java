@@ -16,14 +16,15 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import dev.zio.client.ClientAccess;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.Projection;
+import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import org.joml.Matrix3x2fStack;
 import org.joml.Matrix4f;
 
 public final class GuiProjectionUtils implements ClientAccess {
-   public static final CachedOrthoProjectionMatrixBuffer GUI_PROJECTION_CACHE =
-      new CachedOrthoProjectionMatrixBuffer("gui_mio", 1000.0F, 11000.0F, true);
+   private static final Projection GUI_PROJECTION = new Projection();
+   private static ProjectionMatrixBuffer guiProjectionBuffer;
    private static GpuBufferSlice savedProjectionBuffer;
    private static ProjectionType savedProjectionType;
    private static Matrix4f savedModelView;
@@ -33,7 +34,7 @@ public final class GuiProjectionUtils implements ClientAccess {
          return;
       }
       RenderSystem.setProjectionMatrix(savedProjectionBuffer, savedProjectionType);
-      RenderSystem.getModelViewMatrix().set(savedModelView);
+      RenderSystem.getModelViewStack().set(savedModelView);
       savedProjectionBuffer = null;
       savedProjectionType = null;
       savedModelView = null;
@@ -48,11 +49,13 @@ public final class GuiProjectionUtils implements ClientAccess {
       float guiHeight = (float)window.getHeight() / (float)window.getGuiScale();
       savedProjectionBuffer = RenderSystem.getProjectionMatrixBuffer();
       savedProjectionType = RenderSystem.getProjectionType();
-      Matrix4f modelView = RenderSystem.getModelViewMatrix();
+      Matrix4f modelView = RenderSystem.getModelViewStack();
       savedModelView = new Matrix4f(modelView);
-      RenderSystem.setProjectionMatrix(
-         GUI_PROJECTION_CACHE.getBuffer(guiWidth, guiHeight), ProjectionType.ORTHOGRAPHIC
-      );
+      GUI_PROJECTION.setupOrtho(1000.0F, 11000.0F, guiWidth, guiHeight, true);
+      if (guiProjectionBuffer == null) {
+         guiProjectionBuffer = new ProjectionMatrixBuffer("gui_mio");
+      }
+      RenderSystem.setProjectionMatrix(guiProjectionBuffer.getBuffer(GUI_PROJECTION), ProjectionType.ORTHOGRAPHIC);
       modelView.identity().translate(0.0F, 0.0F, -11000.0F);
    }
 
@@ -69,7 +72,7 @@ public final class GuiProjectionUtils implements ClientAccess {
       return poseStack;
    }
 
-   public static PoseStack toPoseStack(GuiGraphics graphics) {
+   public static PoseStack toPoseStack(GuiGraphicsExtractor graphics) {
       return toPoseStack(graphics.pose());
    }
 

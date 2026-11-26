@@ -9,11 +9,12 @@
 
 package dev.zio.mixin;
 
+import net.minecraft.client.multiplayer.chat.GuiMessage;
 import dev.zio.client.modules.misc.BetterChatModule;
 import dev.zio.client.access.ChatLineAccess;
 import dev.zio.client.utils.ClampedInterpolatedFloat;
-import net.minecraft.client.GuiMessage.Line;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessage.Line;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Final;
@@ -37,10 +38,13 @@ public class GuiMessageLineMixin implements ChatLineAccess {
    private FormattedCharSequence content;
    @Unique
    private long addTimeMillis;
+   @Shadow
+   @Final
+   private GuiMessage parent;
 
    @Inject(method = "<init>", at = @At("RETURN"))
    private void initializeChatLineAnimation(
-      int addedAtTick, FormattedCharSequence text, GuiMessageTag tag, boolean endOfEntry, CallbackInfo callback
+      GuiMessage parent, FormattedCharSequence text, boolean endOfEntry, CallbackInfo callback
    ) {
       this.getProgress()
          .setValue(
@@ -51,7 +55,8 @@ public class GuiMessageLineMixin implements ChatLineAccess {
 
    @Override
    public MessageSignature getSignature() {
-      return this.signature;
+      // Since 26.1 each line keeps its parent message, which carries the signature.
+      return this.signature != null ? this.signature : this.parent.signature();
    }
 
    @Override

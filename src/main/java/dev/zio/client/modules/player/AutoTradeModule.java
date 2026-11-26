@@ -9,6 +9,8 @@
 
 package dev.zio.client.modules.player;
 
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.ClientLevelAddEntityEvent;
@@ -30,7 +32,6 @@ import dev.zio.client.settings.NumberSetting;
 import dev.zio.client.settings.Setting;
 
 import dev.zio.mixin.MerchantScreenAccessor;
-import dev.zio.mixin.ServerboundInteractPacketAccessor;
 import java.util.function.Predicate;
 import java.util.HashMap;
 import java.util.List;
@@ -52,7 +53,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -83,7 +84,7 @@ public class AutoTradeModule extends Module {
    private int villagerId;
 
    private Entity findVillagerToOpen() {
-      Camera camera = ClientAccess.zioMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.zioMinecraft.gameRenderer.mainCamera();
       Entity selectedVillager = null;
 
       float smallestYawDifference = 3.6e+02F;
@@ -129,7 +130,7 @@ public class AutoTradeModule extends Module {
    }
 
    private boolean isTradeExperienceOrb(Entity entity) {
-      if (entity.getType() == EntityType.EXPERIENCE_ORB
+      if (entity.getType() == EntityTypes.EXPERIENCE_ORB
          && this.villagerId != -1) {
          AABB orbBounds = entity.getBoundingBox();
 
@@ -145,12 +146,11 @@ public class AutoTradeModule extends Module {
    private void onSendPacket(
       PacketEvent.Send event
    ) {
-      if (event.getPacket() instanceof ServerboundInteractPacket interactPacket) {
+      if (event.getPacket() instanceof Packet<?> interactPacket && InteractPacketUtils.isEntityPacket(interactPacket)) {
          if (InteractPacketUtils.getEntity(interactPacket) instanceof Villager) {
             if (InteractPacketUtils.getAction(interactPacket)
                == InteractPacketUtils.Action.INTERACT) {
-               this.villagerId = ((ServerboundInteractPacketAccessor)interactPacket)
-                  .getEntityId();
+               this.villagerId = InteractPacketUtils.getEntityId(interactPacket);
             }
          }
       }
@@ -261,7 +261,7 @@ public class AutoTradeModule extends Module {
       long closeDelayMillis = closeDelay;
       if (this.closeQuietTimer.hasElapsed(closeDelayMillis)) {
          if (this.closeSetting.getValue()) {
-            Screen screen = ClientAccess.zioMinecraft.screen;
+            Screen screen = ClientAccess.zioMinecraft.gui.screen();
             screen.onClose();
          }
       }
@@ -306,23 +306,23 @@ public class AutoTradeModule extends Module {
          MultiPlayerGameMode gameMode = ClientAccess.zioMinecraft.gameMode;
 
          LocalPlayer dropPlayer = ClientAccess.zioMinecraft.player;
-         ClickType dropClick = ClickType.THROW;
+         ContainerInput dropClick = ContainerInput.THROW;
          byte dropButton = 0;
 
-         gameMode.handleInventoryMouseClick(containerId, 2, dropButton, dropClick, dropPlayer);
+         gameMode.handleContainerInput(containerId, 2, dropButton, dropClick, dropPlayer);
       } else {
          MultiPlayerGameMode quickMoveGameMode = ClientAccess.zioMinecraft.gameMode;
 
          LocalPlayer movePlayer = ClientAccess.zioMinecraft.player;
-         ClickType moveClick = ClickType.QUICK_MOVE;
+         ContainerInput moveClick = ContainerInput.QUICK_MOVE;
          byte moveButton = 0;
 
-         quickMoveGameMode.handleInventoryMouseClick(containerId, 2, moveButton, moveClick, movePlayer);
+         quickMoveGameMode.handleContainerInput(containerId, 2, moveButton, moveClick, movePlayer);
       }
    }
 
    private void selectTrade(int offerIndex) {
-      if (ClientAccess.zioMinecraft.screen instanceof MerchantScreen screen) {
+      if (ClientAccess.zioMinecraft.gui.screen() instanceof MerchantScreen screen) {
          ((MerchantScreenAccessor)screen).zio$setSelected(offerIndex);
          ((MerchantScreenAccessor)screen).zio$syncRecipe();
       } else {
@@ -337,7 +337,7 @@ public class AutoTradeModule extends Module {
       if (!autoOpen) {
          return;
       }
-      if (ClientAccess.zioMinecraft.screen != null) {
+      if (ClientAccess.zioMinecraft.gui.screen() != null) {
          return;
       }
       if (this.resetOpenTimer) {

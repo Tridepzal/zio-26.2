@@ -10,6 +10,7 @@
 package dev.zio.client.modules.render;
 
 
+import dev.zio.mixin.GameRendererAccessor;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.WorldRenderEvent;
@@ -51,12 +52,13 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.CachedPerspectiveProjectionMatrixBuffer;
+import net.minecraft.client.renderer.Projection;
+import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
@@ -76,6 +78,8 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
 public class ShaderModule extends Module {
+   private static final Projection HAND_PROJECTION = new Projection();
+   private static ProjectionMatrixBuffer handProjectionBuffer;
 
    private static NameTagsModule nameTagsModule = (NameTagsModule)ClientContext.getModule(NameTagsModule.class);
    private static FreecamModule freecamModule = (FreecamModule)ClientContext.getModule(FreecamModule.class);
@@ -156,15 +160,15 @@ public class ShaderModule extends Module {
    }
 
    private GpuBufferSlice getHandProjectionBuffer() {
-      DeltaTracker deltaTracker = ClientAccess.zioMinecraft.getDeltaTracker();
-      float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
-      Camera camera = ClientAccess.zioMinecraft.gameRenderer.getMainCamera();
-      CachedPerspectiveProjectionMatrixBuffer projectionBuffer = ClientAccess.zioMinecraft.gameRenderer.hud3dProjectionMatrixBuffer;
+      CameraRenderState cameraState = ClientAccess.zioMinecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
       int width = (ClientAccess.zioMinecraft.getWindow()).getWidth();
       int height = (ClientAccess.zioMinecraft.getWindow()).getHeight();
-      float fov = ClientAccess.zioMinecraft.gameRenderer
-         .getFov(camera, partialTick, false);
-      return projectionBuffer.getBuffer(width, height, fov);
+      HAND_PROJECTION.setupPerspective(0.05F, 100.0F, cameraState.hudFov, width, height);
+      if (handProjectionBuffer == null) {
+         handProjectionBuffer = new ProjectionMatrixBuffer("zio hand");
+      }
+
+      return handProjectionBuffer.getBuffer(HAND_PROJECTION);
    }
 
    @Override
@@ -182,8 +186,8 @@ public class ShaderModule extends Module {
       }
 
       PoseStack poseStack = event.getPoseStack();
-      CameraRenderState cameraState = ClientAccess.zioMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
-      Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.getMainCamera()).position();
+      CameraRenderState cameraState = ClientAccess.zioMinecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
+      Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.mainCamera()).position();
       float partialTick = event.getPartialTick();
       double xPartialTick = partialTick;
       double previousX = entity.xOld;
@@ -269,7 +273,7 @@ public class ShaderModule extends Module {
       ClientLevel level = ClientAccess.zioMinecraft.level;
       for (Entity entity : level.entitiesForRendering()) {
          if (this.isShaderTarget(entity)) {
-            Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.getMainCamera()).position();
+            Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.mainCamera()).position();
             Vec3 entityPosition = entity.position();
             double negativeDistanceSquared = -cameraPosition.distanceToSqr(entityPosition);
             ObjectArrayList<RenderTargetEntry> targetsForAdd = this.renderTargets;
@@ -291,8 +295,8 @@ public class ShaderModule extends Module {
       if (nameTagsEnabled) {
          NameTagsModule nameTagsForBlit = nameTagsModule;
          if (nameTagsForBlit.isToggled()) {
-            GpuTextureView mainColorTexture = (ClientAccess.zioMinecraft.getMainRenderTarget()).getColorTextureView();
-            nameTagTarget.blitAndBlendToTexture(mainColorTexture);
+            GpuTextureView mainColorTexture = (ClientAccess.zioMinecraft.gameRenderer.mainRenderTarget()).getColorTextureView();
+            nameTagTarget.blitAndBlendToTexture(mainColorTexture, null);
          }
       }
 
@@ -451,12 +455,14 @@ public class ShaderModule extends Module {
       GpuBufferSlice projectionBuffer = this.getHandProjectionBuffer();
       ProjectionType projectionType = ProjectionType.PERSPECTIVE;
       RenderSystem.setProjectionMatrix(projectionBuffer, projectionType);
-      Quaternionf cameraRotation = (ClientAccess.zioMinecraft.gameRenderer.getMainCamera()).rotation();
+      Quaternionf cameraRotation = (ClientAccess.zioMinecraft.gameRenderer.mainCamera()).rotation();
       Quaternionf inverseRotationDestination = new Quaternionf();
       Quaternionf inverseCameraRotation = cameraRotation.conjugate(inverseRotationDestination);
       Matrix4f viewMatrix = new Matrix4f();
       viewMatrix.rotation(inverseCameraRotation);
-      ClientAccess.zioMinecraft.gameRenderer.renderItemInHand(event.getPartialTick(), cameraSleeping, viewMatrix);
+      ((GameRendererAccessor)ClientAccess.zioMinecraft.gameRenderer).zio$renderItemInHand(
+         ClientAccess.zioMinecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState, event.getPartialTick(), viewMatrix
+      );
       RenderSystem.restoreProjectionMatrix();
    }
 
@@ -484,7 +490,7 @@ public class ShaderModule extends Module {
          return false;
       }
 
-      boolean detachedView = (ClientAccess.zioMinecraft.gameRenderer.getMainCamera()).isDetached();
+      boolean detachedView = (ClientAccess.zioMinecraft.gameRenderer.mainCamera()).isDetached();
       if (!detachedView) {
          FreecamModule freecamForToggle = freecamModule;
          detachedView = freecamForToggle.isToggled();

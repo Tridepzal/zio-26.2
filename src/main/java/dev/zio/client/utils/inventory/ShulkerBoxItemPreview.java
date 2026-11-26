@@ -38,7 +38,7 @@ public record ShulkerBoxItemPreview(
       }
 
       Map<Item, Integer> occupiedSlotCounts = new HashMap<>();
-      Iterator<ItemStack> stacksIterator = contents.stream().toList().iterator();
+      Iterator<ItemStack> stacksIterator = contents.allItemsCopyStream().toList().iterator();
 
       while (stacksIterator.hasNext()) {
          ItemStack containedStack = stacksIterator.next();

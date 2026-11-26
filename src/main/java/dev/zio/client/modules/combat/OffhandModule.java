@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.combat;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.PacketEvent;
@@ -69,7 +70,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
@@ -226,7 +227,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       if (owner.gappleBindSetting.getValue()) {
          KeyMapping useKey = ClientAccess.zioMinecraft.options.keyUse;
          if (useKey.isDown() && gappleHealthGate) {
-            if (owner.canUseGappleBind(mainhandItem) && ClientAccess.zioMinecraft.screen == null) {
+            if (owner.canUseGappleBind(mainhandItem) && ClientAccess.zioMinecraft.gui.screen() == null) {
                if (owner.itemSetting.getValue() != OffhandItemChoice.Gapple) return OffhandItemChoice.Gapple;
             }
          }
@@ -247,8 +248,8 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
 
       boolean allowCrapple = this.crappleSetting.getValue();
       int chosenContainerSlot = chosenItemChoice.findContainerSlot(allowCrapple);
-      boolean canReusePreviousSlot = !(ClientAccess.zioMinecraft.screen instanceof AbstractContainerScreen)
-         || ClientAccess.zioMinecraft.screen instanceof InventoryScreen;
+      boolean canReusePreviousSlot = !(ClientAccess.zioMinecraft.gui.screen() instanceof AbstractContainerScreen)
+         || ClientAccess.zioMinecraft.gui.screen() instanceof InventoryScreen;
       if (this.previousSwapSlot != -1 && chosenContainerSlot != -1 && canReusePreviousSlot
          && menuClass == this.previousMenuClass) {
          int previousSlot = this.previousSwapSlot;
@@ -263,8 +264,8 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       }
       if (chosenContainerSlot == -1) return;
 
-      if (!this.containersSetting.getValue() && (ClientAccess.zioMinecraft.screen instanceof ShulkerBoxScreen
-         || ClientAccess.zioMinecraft.screen instanceof ContainerScreen)) return;
+      if (!this.containersSetting.getValue() && (ClientAccess.zioMinecraft.gui.screen() instanceof ShulkerBoxScreen
+         || ClientAccess.zioMinecraft.gui.screen() instanceof ContainerScreen)) return;
       NonNullList menuSlots = ClientAccess.zioMinecraft.player.containerMenu.slots;
       if (chosenContainerSlot >= menuSlots.size()) return;
 
@@ -280,7 +281,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          if (!InventoryUtils.isInventoryFull()) {
             Item emptyItem = Items.AIR;
             int emptyContainerSlot = InventoryUtils.findMenuSlot(emptyItem);
-            ClickType pickupClick = ClickType.PICKUP;
+            ContainerInput pickupClick = ContainerInput.PICKUP;
             InventoryUtils.clickSlot(emptyContainerSlot, 0, pickupClick);
          }
       }
@@ -294,9 +295,9 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       if (useDirectSwap) {
          this.previousSwapSlot = chosenContainerSlot;
          MultiPlayerGameMode swapGameMode = ClientAccess.zioMinecraft.gameMode;
-         ClickType swapClick = ClickType.SWAP;
+         ContainerInput swapClick = ContainerInput.SWAP;
          LocalPlayer swapPlayer = ClientAccess.zioMinecraft.player;
-         swapGameMode.handleInventoryMouseClick(containerId, chosenContainerSlot, 40, swapClick, swapPlayer);
+         swapGameMode.handleContainerInput(containerId, chosenContainerSlot, 40, swapClick, swapPlayer);
 
          this.swapDelayTimer.reset();
       } else {
@@ -326,9 +327,9 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
 
    private boolean canUseCurrentMenu() {
       if (this.directSwapSetting.getValue()) return true;
-      return !(ClientAccess.zioMinecraft.screen instanceof CreativeModeInventoryScreen)
+      return !(ClientAccess.zioMinecraft.gui.screen() instanceof CreativeModeInventoryScreen)
          && ClientAccess.zioMinecraft.player.inventoryMenu == ClientAccess.zioMinecraft.player.containerMenu
-         && !(ClientAccess.zioMinecraft.screen instanceof ContainerScreen);
+         && !(ClientAccess.zioMinecraft.gui.screen() instanceof ContainerScreen);
    }
    private void swapSlotToOffhand(int containerSlot) {
       ElapsedTimer delayTimer = this.swapDelayTimer;
@@ -405,7 +406,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       }
       if (event.getPacket() instanceof ClientboundAddEntityPacket addEntityPacket) {
          if (this.lethalDamageTracker.isLethalCheckEnabled()) {
-            if (addEntityPacket.getType() == EntityType.END_CRYSTAL) {
+            if (addEntityPacket.getType() == EntityTypes.END_CRYSTAL) {
                Vec3 crystalPosition = new Vec3(addEntityPacket.getX(), addEntityPacket.getY(), addEntityPacket.getZ());
 
                if (this.lethalDamageTracker.isCrystalLethal(crystalPosition)) {
@@ -472,7 +473,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    }
    void endInventorySwap() {
       ClientContext.inventoryStateManager.setClickBatching(false);
-      if (!(ClientAccess.zioMinecraft.screen instanceof AbstractContainerScreen)) {
+      if (!(ClientAccess.zioMinecraft.gui.screen() instanceof AbstractContainerScreen)) {
          ClientContext.inventoryStateManager.close();
       }
    }
@@ -525,9 +526,9 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          if (offhandStack.is(totemItem) && this.tickAllowsSwap) {
             int discardContainerId = ClientAccess.zioMinecraft.player.containerMenu.containerId;
             MultiPlayerGameMode discardGameMode = ClientAccess.zioMinecraft.gameMode;
-            ClickType discardClickType = ClickType.THROW;
+            ContainerInput discardClickType = ContainerInput.THROW;
             LocalPlayer playerForDiscard = ClientAccess.zioMinecraft.player;
-            discardGameMode.handleInventoryMouseClick(discardContainerId, 45, 1, discardClickType, playerForDiscard);
+            discardGameMode.handleContainerInput(discardContainerId, 45, 1, discardClickType, playerForDiscard);
          }
          return;
       }

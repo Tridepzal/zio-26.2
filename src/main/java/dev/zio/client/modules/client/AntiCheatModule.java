@@ -199,19 +199,17 @@ public class AntiCheatModule extends PermanentModule {
             DataComponentType<ItemContainerContents> containerType = DataComponents.CONTAINER;
             ItemContainerContents containerContents = stack.get(containerType);
             if (bundleContents != null) {
-               List<ItemStack> items = bundleContents.items;
-               Consumer<ItemStack> action = this::reverseBundleContents;
-               items.forEach(action);
-               Stream<ItemStack> itemCopies = bundleContents.itemCopyStream();
-               List<ItemStack> copiedItems = itemCopies.toList();
-               List<ItemStack> reversedItems = copiedItems.reversed();
-               DataComponentType<BundleContents> replacementType = DataComponents.BUNDLE_CONTENTS;
-               BundleContents replacement = new BundleContents(reversedItems);
-               stack.set(replacementType, replacement);
+               List<ItemStack> reversedItems = new java.util.ArrayList<>(bundleContents.itemCopyStream().toList());
+               reversedItems.forEach(this::reverseBundleContents);
+               java.util.Collections.reverse(reversedItems);
+               List<net.minecraft.world.item.ItemStackTemplate> templates = reversedItems.stream()
+                  .map(net.minecraft.world.item.ItemStackTemplate::fromNonEmptyStack)
+                  .toList();
+               stack.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(templates));
             } else if (containerContents != null) {
-               net.minecraft.core.NonNullList<ItemStack> items = containerContents.items;
-               Consumer<ItemStack> action = this::reverseBundleContents;
-               items.forEach(action);
+               List<ItemStack> items = new java.util.ArrayList<>(containerContents.allItemsCopyStream().toList());
+               items.forEach(this::reverseBundleContents);
+               stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
             }
 
             return;

@@ -43,7 +43,6 @@ import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnder
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
-import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
@@ -107,7 +106,7 @@ public class ESPRenderHelper implements ClientAccess {
    protected void drawLabel(
       WorldRenderEvent event, String text, Vec3 position, float scale, Color textColor, Color backgroundColor
    ) {
-      Vec3 cameraPosition = ClientAccess.zioMinecraft.gameRenderer.getMainCamera().position();
+      Vec3 cameraPosition = ClientAccess.zioMinecraft.gameRenderer.mainCamera().position();
       double distanceScale = MathUtils.getDistanceScale(cameraPosition, position, scale);
       if (backgroundColor != null) {
          RenderUtils.INSTANCE.drawWorldRect(
@@ -151,7 +150,6 @@ public class ESPRenderHelper implements ClientAccess {
       }
       return blockEntity instanceof ChestBlockEntity && this.module.chestsSetting.getValue()
          || blockEntity instanceof BarrelBlockEntity && this.module.barrelsSetting.getValue()
-         || blockEntity instanceof BedBlockEntity && this.module.bedsSetting.getValue()
          || blockEntity instanceof EnderChestBlockEntity && this.module.enderChestsSetting.getValue()
          || blockEntity instanceof ShulkerBoxBlockEntity && this.module.shulkersSetting.getValue()
          || blockEntity instanceof AbstractFurnaceBlockEntity && this.module.furnacesSetting.getValue()
@@ -198,7 +196,7 @@ public class ESPRenderHelper implements ClientAccess {
       if (!RotationManager.isVisible(entity.getBoundingBox().inflate(0.1))) {
          return false;
       }
-      Vec3 cameraPosition = ClientAccess.zioMinecraft.gameRenderer.getMainCamera().position();
+      Vec3 cameraPosition = ClientAccess.zioMinecraft.gameRenderer.mainCamera().position();
       if (entity instanceof ItemEntity) {
          double itemDistance = entity.position().distanceTo(cameraPosition);
          Integer configuredRange = this.module.rangeSetting.getValue();
@@ -245,10 +243,6 @@ public class ESPRenderHelper implements ClientAccess {
       }
       if (blockEntity instanceof EnderChestBlockEntity) {
          return new Color(64, 0, 64);
-      }
-      if (blockEntity instanceof BedBlockEntity bed) {
-         MapColor dyeMapColor = bed.getColor().getMapColor();
-         mapArgb = dyeMapColor.calculateARGBColor(Brightness.HIGH);
       }
       return new Color(mapArgb, false).brighter();
    }

@@ -190,7 +190,7 @@ public class SpeedMineModule extends Module {
          blockPos, sampleMode
       );
       if (targetPoint == null) {
-         targetPoint = blockPos.getCenter();
+         targetPoint = Vec3.atCenterOf(blockPos);
       }
 
       float[] rotations = RotationManager.getRotationsToPosition(targetPoint);
@@ -918,7 +918,7 @@ public class SpeedMineModule extends Module {
                               requestedPosition);
                            float yaw = rotations[0];
                            float pitch = rotations[1];
-                           Vec3 blockCenter = requestedPosition.getCenter();
+                           Vec3 blockCenter = Vec3.atCenterOf(requestedPosition);
                            Vec3 lookDirection = Vec3.directionFromRotation(pitch, yaw);
                            Position containingPosition = blockCenter.add(lookDirection);
 
@@ -1254,7 +1254,7 @@ public class SpeedMineModule extends Module {
       boolean lastBreakWasShulker = this.extraBreakTracker.getLastBlock() instanceof ShulkerBoxBlock;
 
       boolean blockedByContainer = RotationManager.is2b2tMode()
-         && ClientAccess.zioMinecraft.screen instanceof AbstractContainerScreen;
+         && ClientAccess.zioMinecraft.gui.screen() instanceof AbstractContainerScreen;
       currentMiningPosition = this.miningPos;
 
       boolean canContinueMining = WorldUtils.canMineBlock(currentMiningPosition);
@@ -1549,7 +1549,7 @@ public class SpeedMineModule extends Module {
                      if ((RotationManager.isSilentRotationMode())) {
                         if ((WorldUtils.canMineBlock(brokenPosition))) {
                            RotationManager rotationManager = ClientContext.rotationManager;
-                           Vec3 blockCenter = brokenPosition.getCenter();
+                           Vec3 blockCenter = Vec3.atCenterOf(brokenPosition);
 
                            float[] rotations = RotationManager.getRotationsToPosition(
                               blockCenter);

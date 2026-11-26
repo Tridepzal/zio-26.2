@@ -9,6 +9,8 @@
 
 package dev.zio.client.modules.render;
 
+import dev.zio.client.render.compat.SharedBuffers;
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.EntityRenderEvent;
@@ -68,7 +70,6 @@ import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.client.renderer.GlobalSettingsUniform;
-import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
@@ -176,7 +177,7 @@ public class ChamsModule extends Module {
       RenderUtils.clearColor(
          MaskShaderRenderer.MASK_TARGET, maskColor
       );
-      RenderTarget mainTarget = ClientAccess.zioMinecraft.getMainRenderTarget();
+      RenderTarget mainTarget = ClientAccess.zioMinecraft.gameRenderer.mainRenderTarget();
       RenderTargetUtils.setMainRenderTarget(
          MaskShaderRenderer.MASK_TARGET
       );
@@ -190,7 +191,7 @@ public class ChamsModule extends Module {
       } else {
          RenderTarget maskTarget = MaskShaderRenderer.MASK_TARGET;
          GpuTextureView mainColorView = mainTarget.getColorTextureView();
-         maskTarget.blitAndBlendToTexture(mainColorView);
+         maskTarget.blitAndBlendToTexture(mainColorView, null);
       }
       float bloomRadius = (this.radiusSetting.getValue());
       Float factorValue = this.factorSetting.getValue();
@@ -210,7 +211,7 @@ public class ChamsModule extends Module {
       } else {
          RenderTarget finalMaskTarget = MaskShaderRenderer.MASK_TARGET;
          GpuTextureView finalColorView = mainTarget.getColorTextureView();
-         finalMaskTarget.blitAndBlendToTexture(finalColorView);
+         finalMaskTarget.blitAndBlendToTexture(finalColorView, null);
       }
    }
 
@@ -244,9 +245,8 @@ public class ChamsModule extends Module {
                            RenderUtils renderer = RenderUtils.INSTANCE;
                            float partialTick = event.getPartialTick();
                            PoseStack poseStackSnapshot = event.getPoseStack();
-                           RenderBuffers renderBuffers = ClientAccess.zioMinecraft.renderBuffers();
                            renderer.renderEntity(
-                              entity, partialTick, poseStackSnapshot, renderBuffers.bufferSource()
+                              entity, partialTick, poseStackSnapshot, SharedBuffers.bufferSource()
                            );
                            this.renderingBaseModel = false;
                         }
@@ -357,7 +357,7 @@ public class ChamsModule extends Module {
       try {
          AABB entityBounds = entity.getBoundingBox();
          outsideFrustum = !RotationManager.isVisible(entityBounds);
-         Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.getMainCamera()).position();
+         Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.mainCamera()).position();
          if (checkRange) {
             Vec3 entityPosition = entity.position();
             double cameraDistance = cameraPosition.distanceTo(entityPosition);
@@ -436,7 +436,7 @@ public class ChamsModule extends Module {
    public float getDistanceFade(Entity entity) {
       float fadePercent = (this.fadeRadiusSetting.getValue()).intValue();
       float fadeStart = fadePercent / 1e+02F;
-      Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.mainCamera()).position();
       Vec3 entityPosition = entity.position();
       double cameraDistance = cameraPosition.distanceTo(entityPosition);
       EntityType entityType = entity.getType();
@@ -460,11 +460,11 @@ public class ChamsModule extends Module {
          ? 0L
          : ClientAccess.zioMinecraft.level.getGameTime();
       DeltaTracker deltaTracker = ClientAccess.zioMinecraft.getDeltaTracker();
-      Camera camera = ClientAccess.zioMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.zioMinecraft.gameRenderer.mainCamera();
       OptionInstance filteringOption = ClientAccess.zioMinecraft.options.textureFiltering();
       boolean rgssFiltering = filteringOption.get() == TextureFilteringMethod.RGSS;
       Options currentOptions = ClientAccess.zioMinecraft.options;
-      globalSettings.update(windowWidth, windowHeight, strength, gameTime, deltaTracker, currentOptions.getMenuBackgroundBlurriness(), camera, rgssFiltering);
+      globalSettings.update(windowWidth, windowHeight, strength, gameTime, deltaTracker, currentOptions.getMenuBackgroundBlurriness(), camera.position(), rgssFiltering);
    }
 
    private static Setting<ChamsStyle> getStyleSetting(ChamsModule owner, Entity entity) {
@@ -492,9 +492,9 @@ public class ChamsModule extends Module {
    }
 
    private static float getRenderRange(ChamsModule owner, EntityType entityType) {
-      if (entityType == EntityType.PLAYER) {
+      if (entityType == EntityTypes.PLAYER) {
          return (owner.playersSetting.getValue()).intValue();
-      } else if (entityType == EntityType.END_CRYSTAL) {
+      } else if (entityType == EntityTypes.END_CRYSTAL) {
          return (owner.crystalsSetting.getValue()).intValue();
       } else {
          return (owner.othersSetting.getValue()).intValue();
@@ -505,7 +505,7 @@ public class ChamsModule extends Module {
    private void onEntityRender(EntityRenderEvent.Pre event) {
       if (!ClientContext.shaderRegistry.renderingIntoTarget) {
          Entity entity = event.getEntity();
-         Vec3 positionSnapshot = (ClientAccess.zioMinecraft.gameRenderer.getMainCamera()).position();
+         Vec3 positionSnapshot = (ClientAccess.zioMinecraft.gameRenderer.mainCamera()).position();
          Boolean cullingValue = this.cullingSetting.getValue();
          boolean outsideCullingRange = false;
          if (cullingValue) {

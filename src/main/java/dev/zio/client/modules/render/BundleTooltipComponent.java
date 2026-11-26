@@ -23,7 +23,7 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ServerboundSelectBundleItemPacket;
@@ -55,8 +55,8 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
       }
       List<BundleEntry> entries = new ArrayList<>();
       int index = 0;
-      for (ItemStack item : contents.items()) {
-         boolean selected = contents.hasSelectedItem() && contents.getSelectedItem() == index;
+      for (ItemStack item : contents.itemCopyStream().toList()) {
+         boolean selected = contents.getSelectedItemIndex() == index;
          entries.add(new BundleEntry(item, selected));
          index++;
       }
@@ -64,7 +64,7 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
    }
 
    @Override
-   public void renderImage(Font font, int x, int y, int tooltipWidth, int tooltipHeight, GuiGraphics graphics) {
+   public void extractImage(Font font, int x, int y, int tooltipWidth, int tooltipHeight, GuiGraphicsExtractor graphics) {
       int columns = this.columns();
       x += Math.max((tooltipWidth - this.getWidth(font)) / 2, 0);
       int mouseX = AbstractContainerScreenRenderTooltipEvent.mouseX;
@@ -77,7 +77,7 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
          int itemY = y + index / columns * CELL_SIZE;
          if (mouseX >= itemX && mouseX < itemX + 20 && mouseY >= itemY && mouseY < itemY + 20) {
             hoveredItem = entry.item();
-            if (this.bundleContents.getSelectedItem() != index) {
+            if (this.bundleContents.getSelectedItemIndex() != index) {
                BundleItem.toggleSelectedItem(this.slot.getItem(), index);
                PacketSender.send(new ServerboundSelectBundleItemPacket(this.slot.index, index));
             }
@@ -94,7 +94,7 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
       }
    }
 
-   private void renderEntry(Font font, GuiGraphics graphics, ItemStack item, int x, int y) {
+   private void renderEntry(Font font, GuiGraphicsExtractor graphics, ItemStack item, int x, int y) {
       MapId mapIdComponent = item.get(DataComponents.MAP_ID);
       int mapId = mapIdComponent == null ? -1 : mapIdComponent.id();
       MapDataCache mapCache = ClientContext.mapDataCache;
@@ -103,15 +103,15 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
       if (mapOverlay.getValue() && mapData != null) {
          ContainerTooltipComponent.renderMapOverlay(graphics, mapData, mapId, x + 1, y + 1);
          if (!KeyUtils.isPhysicalKeyDown(LEFT_ALT_KEY)) {
-            graphics.renderItemDecorations(font, item, x + 1, y + 1);
+            graphics.itemDecorations(font, item, x + 1, y + 1);
          }
       } else {
-         graphics.renderItem(item, x + 2, y + 2);
-         graphics.renderItemDecorations(font, item, x + 2, y + 2);
+         graphics.item(item, x + 2, y + 2);
+         graphics.itemDecorations(font, item, x + 2, y + 2);
       }
    }
 
-   private void renderSelection(GuiGraphics graphics, Font font, int x, int y) {
+   private void renderSelection(GuiGraphicsExtractor graphics, Font font, int x, int y) {
       float progress = (System.currentTimeMillis() % 2000L) / 1000.0F;
       if (progress >= 1.0F) {
          progress = 2.0F - progress;
@@ -121,15 +121,15 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
       Matrix3x2fStack poses = graphics.pose();
       poses.pushMatrix();
       try {
-         graphics.drawString(font, "x", x + 3, y + 1, color.hashCode(), true);
+         graphics.text(font, "x", x + 3, y + 1, color.hashCode(), true);
       } finally {
          poses.popMatrix();
       }
    }
 
-   private void renderWeightBar(GuiGraphics graphics, int x, int y) {
+   private void renderWeightBar(GuiGraphicsExtractor graphics, int x, int y) {
       int barWidth = this.columns() * CELL_SIZE - 2;
-      Fraction weight = this.bundleContents.weight();
+      Fraction weight = this.bundleContents.weight().result().orElse(Fraction.ZERO);
       int filledWidth = Mth.mulAndTruncate(weight, barWidth);
       weightWidthAnimation.setTarget(filledWidth, 150L);
       int animatedWidth = (int)weightWidthAnimation.getValue();

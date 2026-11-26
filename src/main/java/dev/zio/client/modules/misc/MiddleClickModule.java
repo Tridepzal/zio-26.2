@@ -179,7 +179,7 @@ public class MiddleClickModule extends Module {
          this.launchAgainNextTick = false;
       }
 
-      if (ClientAccess.zioMinecraft.screen == null) {
+      if (ClientAccess.zioMinecraft.gui.screen() == null) {
          Minecraft pressClient = ClientAccess.zioMinecraft;
          Window pressWindow = pressClient.getWindow();
          long windowHandle = pressWindow.handle();

@@ -33,7 +33,7 @@ public class BaritoneComeCommandMixin {
    )
    private void useFreecamGoal(Args args) {
       if (freecam.isToggled()) {
-         BlockPos cameraPosition = ClientAccess.zioMinecraft.gameRenderer.getMainCamera().blockPosition();
+         BlockPos cameraPosition = ClientAccess.zioMinecraft.gameRenderer.mainCamera().blockPosition();
          if (WorldUtils.isAir(cameraPosition)
             && WorldUtils.isAir(cameraPosition.below())
             && !WorldUtils.isAir(cameraPosition.below(2))) {

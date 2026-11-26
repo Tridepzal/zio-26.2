@@ -61,7 +61,7 @@ public final class CrystalDamageRenderer {
       }
       PoseStack poseStack = event.getPoseStack();
 
-      Vec3 center = this.pos.getCenter();
+      Vec3 center = Vec3.atCenterOf(this.pos);
       float negativeWidth = -FontRenderer.INSTANCE
          .getWidth(text);
       float textX = negativeWidth / 2.0F;

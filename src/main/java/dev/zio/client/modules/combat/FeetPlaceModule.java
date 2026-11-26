@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.combat;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.PacketEvent;
@@ -646,7 +647,7 @@ public class FeetPlaceModule extends PlacementModule {
          }
       }
       if (event.getPacket() instanceof ClientboundAddEntityPacket entityPacket) {
-         if (entityPacket.getType() == EntityType.END_CRYSTAL) {
+         if (entityPacket.getType() == EntityTypes.END_CRYSTAL) {
             if (this.smartFaceSetting.getValue()) {
                double spawnX = entityPacket.getX();
                double spawnY = entityPacket.getY();
@@ -672,7 +673,7 @@ public class FeetPlaceModule extends PlacementModule {
    }
 
    private float getYawPlacementCost(float yaw, BlockPos position) {
-      Vec3 targetCenter = position.getCenter();
+      Vec3 targetCenter = Vec3.atCenterOf(position);
 
       float targetYaw = RotationManager.getRotationsToPosition(targetCenter)[0];
 

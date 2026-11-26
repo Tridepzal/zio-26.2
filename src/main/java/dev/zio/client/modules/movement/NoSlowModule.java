@@ -65,7 +65,7 @@ import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
@@ -217,7 +217,7 @@ public class NoSlowModule extends Module {
    }
 
     public boolean isGuiMoveAllowed() {
-        if (ClientAccess.zioMinecraft.screen instanceof ClickGuiScreen) {
+        if (ClientAccess.zioMinecraft.gui.screen() instanceof ClickGuiScreen) {
             Iterator<Panel> iterator = ClientContext.getClickGui().getPanels().iterator();
             while (iterator.hasNext()) {
                 Panel panel = iterator.next();
@@ -234,18 +234,18 @@ public class NoSlowModule extends Module {
                 return false;
             }
         }
-        if (ClientAccess.zioMinecraft.screen instanceof AbstractContainerScreen containerScreen) {
+        if (ClientAccess.zioMinecraft.gui.screen() instanceof AbstractContainerScreen containerScreen) {
             if (!this.containersSetting.getValue()) {
                 return containerScreen.getMenu()
                     == ClientAccess.zioMinecraft.player.inventoryMenu;
             }
         }
-        if (ClientAccess.zioMinecraft.screen != null
-            && !(ClientAccess.zioMinecraft.screen instanceof ChatScreen)
-            && !(ClientAccess.zioMinecraft.screen instanceof SignEditScreen)
-            && !(ClientAccess.zioMinecraft.screen instanceof AnvilScreen)
-            && !(ClientAccess.zioMinecraft.screen instanceof AbstractCommandBlockEditScreen)
-            && !(ClientAccess.zioMinecraft.screen instanceof StructureBlockEditScreen)) {
+        if (ClientAccess.zioMinecraft.gui.screen() != null
+            && !(ClientAccess.zioMinecraft.gui.screen() instanceof ChatScreen)
+            && !(ClientAccess.zioMinecraft.gui.screen() instanceof SignEditScreen)
+            && !(ClientAccess.zioMinecraft.gui.screen() instanceof AnvilScreen)
+            && !(ClientAccess.zioMinecraft.gui.screen() instanceof AbstractCommandBlockEditScreen)
+            && !(ClientAccess.zioMinecraft.gui.screen() instanceof StructureBlockEditScreen)) {
             if (ChestSearchController.searchBox == null) {
                 return true;
             }
@@ -286,9 +286,9 @@ public class NoSlowModule extends Module {
       int tickThreshold = (int)(Math.ceil(latencyTicks / ClientContext.serverStateManager.getTickRateScale()) + 2.0D);
       int useTicks = ClientAccess.zioMinecraft.player.getTicksUsingItem();
       if (useTicks == tickThreshold) {
-         InventoryUtils.clickSlot(InventoryUtils.toMenuSlot(InventoryUtils.getSelectedSlot()), swapSlot, ClickType.SWAP);
+         InventoryUtils.clickSlot(InventoryUtils.toMenuSlot(InventoryUtils.getSelectedSlot()), swapSlot, ContainerInput.SWAP);
          PacketSender.sendPlayerAction(ServerboundPlayerActionPacket.Action.RELEASE_USE_ITEM, BlockPos.ZERO, Direction.DOWN);
-         InventoryUtils.clickSlot(InventoryUtils.toMenuSlot(InventoryUtils.getSelectedSlot()), swapSlot, ClickType.SWAP);
+         InventoryUtils.clickSlot(InventoryUtils.toMenuSlot(InventoryUtils.getSelectedSlot()), swapSlot, ContainerInput.SWAP);
       }
       return useTicks > tickThreshold;
    }
@@ -324,9 +324,9 @@ public class NoSlowModule extends Module {
          Predicate<ItemStack> inventoryPredicate = stack -> !this.isFoodBowShieldOrPearl(stack);
          int inventorySlot = InventoryUtils.findInventorySlot(inventoryPredicate, true);
          int containerSlot = InventoryUtils.toMenuSlot(inventorySlot);
-         ClientAccess.zioMinecraft.gameMode.handleInventoryMouseClick(0, containerSlot, 40, ClickType.SWAP, ClientAccess.zioMinecraft.player);
+         ClientAccess.zioMinecraft.gameMode.handleContainerInput(0, containerSlot, 40, ContainerInput.SWAP, ClientAccess.zioMinecraft.player);
          PacketSender.sendUseItem(otherHand);
-         ClientAccess.zioMinecraft.gameMode.handleInventoryMouseClick(0, containerSlot, 40, ClickType.SWAP, ClientAccess.zioMinecraft.player);
+         ClientAccess.zioMinecraft.gameMode.handleContainerInput(0, containerSlot, 40, ContainerInput.SWAP, ClientAccess.zioMinecraft.player);
       } else {
          PacketSender.sendUseItem(otherHand);
       }
@@ -349,8 +349,8 @@ public class NoSlowModule extends Module {
       }
       LocalPlayer player = ClientAccess.zioMinecraft.player;
       if (this.isGuiMoveAllowed()
-         && !(ClientAccess.zioMinecraft.screen instanceof ClickGuiScreen)
-         && !(ClientAccess.zioMinecraft.screen instanceof HudEditorScreen)) {
+         && !(ClientAccess.zioMinecraft.gui.screen() instanceof ClickGuiScreen)
+         && !(ClientAccess.zioMinecraft.gui.screen() instanceof HudEditorScreen)) {
          if (this.isKeyPressed(GLFW.GLFW_KEY_DOWN)) {
             float pitch = Mth.lerp(event.getPartialTick(), player.xRotO, player.getXRot());
             this.pitchInterpolation.setTarget(Math.min(pitch + 8.0F, MathConstants.NINETY_DEGREES));

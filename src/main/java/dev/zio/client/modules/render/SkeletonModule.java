@@ -265,7 +265,7 @@ public class SkeletonModule extends Module {
          poseStack.popPose();
          poseStack.popPose();
       }
-      RenderTarget mainTarget = ClientAccess.zioMinecraft.getMainRenderTarget();
+      RenderTarget mainTarget = ClientAccess.zioMinecraft.gameRenderer.mainRenderTarget();
       RenderTarget maskTarget = MaskShaderRenderer.MASK_TARGET;
       RenderUtils.clearColor(maskTarget, this.colorSetting.getValue());
       RenderUtils.clearDepth(
@@ -291,7 +291,7 @@ public class SkeletonModule extends Module {
    private Vec3 getCameraRelativePosition(Entity entity, float partialTick) {
       Vec3 entityPosition = entity.getPosition(partialTick);
       GameRenderer gameRenderer = ClientAccess.zioMinecraft.gameRenderer;
-      Vec3 cameraPosition = (gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (gameRenderer.mainCamera()).position();
       return entityPosition.subtract(cameraPosition);
    }
 

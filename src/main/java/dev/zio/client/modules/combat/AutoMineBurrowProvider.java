@@ -69,7 +69,7 @@ public final class AutoMineBurrowProvider extends AutoMineProviderBase {
                if (this.isAlreadyMining(position)) {
                   return -1.0D;
                } else {
-                  Vec3 center = position.getCenter();
+                  Vec3 center = Vec3.atCenterOf(position);
 
                   double distanceSquared = target.distanceToSqr(center);
                   return distanceSquared;

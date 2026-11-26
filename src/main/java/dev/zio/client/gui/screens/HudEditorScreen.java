@@ -38,7 +38,7 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 
@@ -273,7 +273,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
    }
 
    private void snapWidget(
-      GuiGraphics graphics, PoseStack poseStack, HudWidgetRenderer widget, float[] size
+      GuiGraphicsExtractor graphics, PoseStack poseStack, HudWidgetRenderer widget, float[] size
    ) {
       float screenWidth = graphics.guiWidth();
       float screenHeight = graphics.guiHeight();
@@ -380,7 +380,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
       MaskShaderRenderer.setParameters(
          hud.bloomRadiusSetting.getValue(), hud.bloomStrengthSetting.getValue(), 1.0F, 1.0F
       );
-      RenderTarget mainTarget = ClientAccess.zioMinecraft.getMainRenderTarget();
+      RenderTarget mainTarget = ClientAccess.zioMinecraft.gameRenderer.mainRenderTarget();
       try {
          MaskShaderRenderer.captureMask(() -> {
             this.renderWidgetContents(poseStack, mouseX, mouseY);
@@ -499,7 +499,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
    }
 
    @Override
-   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       PoseStack poseStack = GuiProjectionUtils.toPoseStack(graphics);
       RenderUtils.setRenderColor(
          1.0F,
@@ -618,7 +618,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
             );
       }
 
-      super.render(graphics, mouseX, mouseY, partialTick);
+      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
       if (this.centerPanelPending) {
          this.centerModulePanel();
          this.centerPanelPending = false;

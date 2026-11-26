@@ -9,6 +9,7 @@
 
 package dev.zio.mixin;
 
+import dev.zio.client.utils.world.ClientTimeCompat;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.zio.client.modules.render.AmbienceModule;
 import dev.zio.client.ClientAccess;
@@ -82,8 +83,8 @@ public class ClientPacketListenerChatTimeMixin {
    )
    private void overrideServerTimeForAmbience(ClientboundSetTimePacket packet, CallbackInfo callback) {
       if (ambienceModule.isToggled() && ambienceModule.worldTimeSetting.getValue()) {
-         ambienceModule.updateServerTimeSnapshot(packet.gameTime(), packet.dayTime());
-         this.level.setTimeFromServer(ambienceModule.getWorldTime(), ambienceModule.getWorldTime(), false);
+         ambienceModule.updateServerTimeSnapshot(packet.gameTime(), ClientTimeCompat.getDayTime(this.level, packet));
+         ClientTimeCompat.setTime(this.level, ambienceModule.getWorldTime(), ambienceModule.getWorldTime(), false);
          callback.cancel();
       }
    }

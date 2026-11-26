@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'idea'
 }
 
@@ -15,10 +15,8 @@ repositories {
         url = 'https://api.modrinth.com/maven'
         content { includeGroup 'maven.modrinth' }
     }
-    ivy {
-        url = 'https://raw.githubusercontent.com/m1919810/SlimefunHelper/1.21.11/libs'
-        patternLayout { artifact 'baritone-meteor-[revision].jar' }
-        metadataSources { artifact() }
+    maven {
+        url = 'https://maven.meteordev.org/snapshots'
         content { includeModule 'meteordevelopment', 'baritone' }
     }
 }
@@ -32,7 +30,7 @@ configurations {
 def baritone = providers.provider {
     def jar = configurations.baritoneDistribution.singleFile
     def sha256 = java.security.MessageDigest.getInstance('SHA-256').digest(jar.bytes).encodeHex().toString()
-    if (sha256 != '3e8c7ab86b7c0148f8711ca2e7cb608712dbc2a97253de0f131ec3db41a2bd3c') {
+    if (sha256 != '8a2e7b71229005fd451e5f012f8b9c715e41531631a4a0a53c900a47cd852423') {
         throw new GradleException('Baritone download does not match the pinned upstream release')
     }
     jar
@@ -50,27 +48,26 @@ def viaFabricPlusModules = nestedLibraries(configurations.viaDistribution) {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
-    modCompileOnly 'maven.modrinth:viafabricplus:YzQYJEjP'
-    modLocalRuntime 'maven.modrinth:viafabricplus:YzQYJEjP'
-    modCompileOnly 'maven.modrinth:lithium:Ow7wA0kG'
-    modCompileOnly 'maven.modrinth:immediatelyfast:QwkfUKSj'
-    modCompileOnly 'maven.modrinth:sodium:RB7CDjTS'
-    modCompileOnly 'maven.modrinth:xaeros-minimap:62EynHPJ'
-    modCompileOnly 'maven.modrinth:entityculling:CTabrwB1'
-    modLocalRuntime 'maven.modrinth:entityculling:CTabrwB1'
-    modLocalRuntime 'me.djtheredstoner:DevAuth-fabric:1.2.2'
+    compileOnly 'maven.modrinth:viafabricplus:wvLPUTIv'
+    localRuntime 'maven.modrinth:viafabricplus:wvLPUTIv'
+    compileOnly 'maven.modrinth:lithium:f7vZ0VWU'
+    compileOnly 'maven.modrinth:immediatelyfast:pMWERcSu'
+    compileOnly 'maven.modrinth:sodium:xJZxADzI'
+    compileOnly 'maven.modrinth:xaeros-minimap:kYWdcLLn'
+    compileOnly 'maven.modrinth:entityculling:M8qoBSI5'
+    localRuntime 'maven.modrinth:entityculling:M8qoBSI5'
+    localRuntime 'me.djtheredstoner:DevAuth-fabric:1.2.2'
     compileOnly 'org.jetbrains:annotations:26.0.2'
 
-    baritoneDistribution 'meteordevelopment:baritone:1.21.11'
-    viaDistribution 'maven.modrinth:viafabricplus:YzQYJEjP'
-    entityCullingDistribution 'maven.modrinth:entityculling:CTabrwB1'
+    baritoneDistribution 'meteordevelopment:baritone:26.2-20260813.152229-1'
+    viaDistribution 'maven.modrinth:viafabricplus:wvLPUTIv'
+    entityCullingDistribution 'maven.modrinth:entityculling:M8qoBSI5'
 
-    modCompileOnly files(baritone)
-    modLocalRuntime files(baritone)
+    compileOnly files(baritone)
+    localRuntime files(baritone)
     implementation nestedLibraries(configurations.baritoneDistribution) {
         include 'META-INF/jars/*.jar'
     }
@@ -79,9 +76,9 @@ dependencies {
         exclude 'META-INF/jars/fabric-*.jar', 'META-INF/jars/gson-2*.jar',
             'META-INF/jars/viafabricplus-*.jar'
     }
-    modCompileOnly viaFabricPlusModules
-    modLocalRuntime viaFabricPlusModules
-    modLocalRuntime nestedLibraries(configurations.entityCullingDistribution) {
+    compileOnly viaFabricPlusModules
+    localRuntime viaFabricPlusModules
+    localRuntime nestedLibraries(configurations.entityCullingDistribution) {
         include 'META-INF/jars/*.jar'
     }
     runtimeOnly 'dev.kastle.webrtc:webrtc-java:1.0.3:macos-x86_64'
@@ -105,26 +102,20 @@ processResources {
 }
 
 java {
-    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
     withSourcesJar()
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 21
+    options.release = 25
     options.encoding = 'UTF-8'
     options.compilerArgs += ['-proc:none']
     options.fork = true
     options.forkOptions.memoryMaximumSize = providers.environmentVariable('CI').isPresent() ? '384m' : '4g'
 }
 
-tasks.named('remapJar') {
-    def serviceOptions = tinyRemapperServiceOptions.get()
-    serviceOptions.classpath.setFrom(sourceSets.main.compileClasspath)
-    tinyRemapperServiceOptions.set(serviceOptions)
-}
-
 tasks.named('runClient') {
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
 }
 
 idea.module {

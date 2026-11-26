@@ -141,7 +141,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
 
    protected int getHeightLimit() {
       float guiScale = 1.0F;
-      if (ClientAccess.zioMinecraft.screen instanceof ClientScreen clientScreen
+      if (ClientAccess.zioMinecraft.gui.screen() instanceof ClientScreen clientScreen
          )
        {
          guiScale = clientScreen.getGuiScale();

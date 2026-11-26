@@ -87,7 +87,7 @@ public class BlurModule extends Module {
    }
 
    public void renderBackgroundBlur(PoseStack poseStack) {
-      Screen currentScreen = ClientAccess.zioMinecraft.screen;
+      Screen currentScreen = ClientAccess.zioMinecraft.gui.screen();
       if (isBlurExcluded(currentScreen)) {
          return;
       }

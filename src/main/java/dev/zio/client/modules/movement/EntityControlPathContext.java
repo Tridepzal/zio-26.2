@@ -57,7 +57,7 @@ final class EntityControlPathContext {
       this.minY = level.getMinY();
       long created;
       try {
-         created = NetherPathfinder.newContext(0L);
+         created = NetherPathfinder.newContext(0L, null, NetherPathfinder.DIMENSION_NETHER, 128, false);
       } catch (Throwable failure) {
          created = 0L;
       }
@@ -69,8 +69,8 @@ final class EntityControlPathContext {
    }
 
    void loadChunks(ChunkPos center) {
-      for (int x = center.x - 40; x <= center.x + 40; x++) {
-         for (int z = center.z - 40; z <= center.z + 40; z++) {
+      for (int x = center.x() - 40; x <= center.x() + 40; x++) {
+         for (int z = center.z() - 40; z <= center.z() + 40; z++) {
             this.loadChunk(x, z);
          }
       }
@@ -118,7 +118,7 @@ final class EntityControlPathContext {
          this.lastCullMillis = System.currentTimeMillis();
          this.executor.execute(() -> {
             try {
-               NetherPathfinder.cullFarChunks(this.pointer, center.x, center.z, 5000);
+               NetherPathfinder.cullFarChunks(this.pointer, center.x(), center.z(), 5000);
             } catch (Throwable failure) {
             }
          });
@@ -131,7 +131,7 @@ final class EntityControlPathContext {
       return CompletableFuture.supplyAsync(() -> {
          PathSegment path;
          try {
-            path = NetherPathfinder.pathFind(this.pointer, from.getX(), fromY, from.getZ(), to.getX(), toY, to.getZ(), true, false, 10000, true);
+            path = NetherPathfinder.pathFind(this.pointer, from.getX(), fromY, from.getZ(), to.getX(), toY, to.getZ(), true, false, 10000, true, 8.0);
          } catch (Throwable failure) {
             return null;
          }
@@ -184,7 +184,7 @@ final class EntityControlPathContext {
       int y = position.getY() - this.minY;
       if (y >= 0 && y < 128) {
          try {
-            long chunk = NetherPathfinder.getChunkPointer(this.pointer, position.getX() >> 4, position.getZ() >> 4);
+            long chunk = NetherPathfinder.getChunk(this.pointer, position.getX() >> 4, position.getZ() >> 4);
             if (chunk != 0L) {
                Octree.setBlock(chunk, position.getX() & 15, y, position.getZ() & 15, solid);
             }
@@ -195,7 +195,7 @@ final class EntityControlPathContext {
 
    private void packChunk(LevelChunk chunk) {
       try {
-         long nativeChunk = NetherPathfinder.getOrCreateChunk(this.pointer, chunk.getPos().x, chunk.getPos().z);
+         long nativeChunk = NetherPathfinder.allocateAndInsertChunk(this.pointer, chunk.getPos().x(), chunk.getPos().z());
          if (nativeChunk == 0L) {
             return;
          }

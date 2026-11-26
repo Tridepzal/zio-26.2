@@ -52,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class PlayerStateUtils implements ClientAccess {
    private static final float[] BODY_SAMPLE_HEIGHTS;
-   private static final ItemStack ENDER_PEARL_STACK;
+   private static ItemStack enderPearlStack;
 
    public static Direction getMovementDirection() {
       ClientInput inputSnapshot = ClientAccess.zioMinecraft.player.input;
@@ -141,7 +141,6 @@ public final class PlayerStateUtils implements ClientAccess {
 
       heights[2] = 0.4F;
       BODY_SAMPLE_HEIGHTS = heights;
-      ENDER_PEARL_STACK = new ItemStack(Items.ENDER_PEARL);
    }
 
    public static boolean hasArmor(LivingEntity entity) {
@@ -213,7 +212,10 @@ public final class PlayerStateUtils implements ClientAccess {
       LocalPlayer player = ClientAccess.zioMinecraft.player;
       ItemCooldowns cooldownsSnapshot = player.getCooldowns();
       float partialTick = partialTickCount;
-      ItemStack pearlStack = ENDER_PEARL_STACK;
+      if (enderPearlStack == null) {
+         enderPearlStack = new ItemStack(Items.ENDER_PEARL);
+      }
+      ItemStack pearlStack = enderPearlStack;
       return cooldownsSnapshot.getCooldownPercent(pearlStack, partialTick) > 0.0;
    }
 

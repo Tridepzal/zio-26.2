@@ -10,6 +10,7 @@
 package dev.zio.client.modules.movement;
 
 
+import dev.zio.client.utils.network.InteractPacketUtils;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.PacketEvent;
@@ -210,7 +211,7 @@ public class FakeLagModule extends Module {
    private boolean shouldBufferPacket(Packet<?> packet) {
       return packet instanceof ServerboundMovePlayerPacket && this.movementSetting.getValue()
          || packet instanceof ServerboundUseItemOnPacket && this.interactSetting.getValue()
-         || packet instanceof ServerboundInteractPacket && this.interactEntitySetting.getValue()
+         || InteractPacketUtils.isEntityPacket(packet) && this.interactEntitySetting.getValue()
          || packet instanceof ServerboundPlayerActionPacket && this.diggingSetting.getValue()
          || packet instanceof ServerboundSwingPacket && this.swingSetting.getValue()
          || packet instanceof ServerboundSetCarriedItemPacket && this.swapSetting.getValue()

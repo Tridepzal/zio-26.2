@@ -67,7 +67,7 @@ public class AimAssistModule extends Module {
 
    @EventHandler
    private void onWorldRender(WorldRenderEvent.Main event) {
-      if (ClientAccess.zioMinecraft.screen != null) {
+      if (ClientAccess.zioMinecraft.gui.screen() != null) {
          return;
       }
 

@@ -15,7 +15,7 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Optional;
 import java.util.function.Supplier;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.zio.client.render.compat.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 public class ColorOutlineBufferSource implements MultiBufferSource {

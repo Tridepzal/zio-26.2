@@ -21,7 +21,7 @@ import dev.zio.client.modules.ModuleCategory;
 import dev.zio.client.settings.BooleanSetting;
 import dev.zio.client.settings.Setting;
 
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.network.chat.Component;
 
 public class ChatFilterModule extends Module {

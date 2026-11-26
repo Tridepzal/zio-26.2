@@ -9,6 +9,7 @@
 
 package dev.zio.client.commands;
 
+import dev.zio.client.utils.chat.ChatFormattingCompat;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.InputPressEvent;
@@ -406,7 +407,7 @@ public final class MacroCommand extends Command {
 
       MutableComponent labelComponent = Component.literal("[Edit]");
       ChatFormatting labelColor = ChatFormatting.GRAY;
-      int color = labelColor.getColor();
+      int color = ChatFormattingCompat.getColor(labelColor);
       return labelComponent.withColor(color).withStyle(((UnaryOperator<Style>)style -> style.withClickEvent(new SuggestCommand(suggestedCommand)))).withStyle(((UnaryOperator<Style>)hoverStyle -> {
             return hoverStyle.withHoverEvent(new ShowText(Component.literal(hoverText)));
          }));
@@ -531,7 +532,7 @@ public final class MacroCommand extends Command {
 
       MutableComponent labelComponent = Component.literal("[Remove]");
       ChatFormatting labelColor = ChatFormatting.GRAY;
-      int color = labelColor.getColor();
+      int color = ChatFormattingCompat.getColor(labelColor);
       return labelComponent.withColor(color).withStyle(((UnaryOperator<Style>)style -> style.withClickEvent(new SuggestCommand(suggestedCommand)))).withStyle(((UnaryOperator<Style>)hoverStyle -> {
             return hoverStyle.withHoverEvent(new ShowText(Component.literal(hoverText)));
          }));

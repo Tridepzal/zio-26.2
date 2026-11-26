@@ -17,7 +17,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.OutputTarget;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -31,7 +31,7 @@ public final class ClientRenderTypes {
    private static final RenderType SHINE_GLINT = RenderType.create(
       "zio_shine_glint",
       RenderSetup.builder(ClientRenderPipelines.SHINE_GLINT)
-         .withTexture("Sampler0", ItemRenderer.ENCHANTED_GLINT_ARMOR)
+         .withTexture("Sampler0", ItemFeatureRenderer.ENCHANTED_GLINT_ARMOR)
          .setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
          .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
          .createRenderSetup()
@@ -49,7 +49,7 @@ public final class ClientRenderTypes {
             new RenderSetup(
                pipeline, state.textures, state.useLightmap, state.useOverlay,
                state.layeringTransform, OutputTarget.MAIN_TARGET, state.textureTransform,
-               RenderSetup.OutlineProperty.NONE, false, state.sortOnUpload, state.bufferSize
+               RenderSetup.OutlineProperty.NONE, false, state.sortOnUpload
             )
          );
       }

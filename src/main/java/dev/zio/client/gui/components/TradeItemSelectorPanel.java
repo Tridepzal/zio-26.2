@@ -19,7 +19,7 @@ public class TradeItemSelectorPanel extends TradeSelectorPanel<Item> implements 
    private final ItemListComponent itemList = new ItemListComponent(
       this,
       item -> TextUtils.containsIgnoreCase(
-         item.getName().getString(),
+         item.getName(item.getDefaultInstance()).getString(),
          this.searchInput
             .getText()
       )

@@ -42,7 +42,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -87,7 +87,7 @@ public class ReplenishModule extends Module {
             source = candidate;
          }
       }
-      if (xCarryModule.isToggled() && !(ClientAccess.zioMinecraft.screen instanceof InventoryScreen)) {
+      if (xCarryModule.isToggled() && !(ClientAccess.zioMinecraft.gui.screen() instanceof InventoryScreen)) {
          CraftingContainer crafting = ClientAccess.zioMinecraft.player.inventoryMenu.getCraftSlots();
          for (int slot = 0; slot < 4; slot++) {
             ItemStack candidate = crafting.getItem(slot);
@@ -103,13 +103,13 @@ public class ReplenishModule extends Module {
       ClientContext.inventoryStateManager.setClickBatching(true);
       try {
          if (this.sortSetting.getValue() && count != 1 && target.getMaxStackSize() - target.getCount() > count) {
-            InventoryUtils.clickSlot(sourceSlot, 0, ClickType.PICKUP);
-            InventoryUtils.clickSlot(sourceSlot, 1, ClickType.PICKUP);
-            InventoryUtils.clickSlot(InventoryUtils.toMenuSlot(hotbarSlot), 0, ClickType.PICKUP);
+            InventoryUtils.clickSlot(sourceSlot, 0, ContainerInput.PICKUP);
+            InventoryUtils.clickSlot(sourceSlot, 1, ContainerInput.PICKUP);
+            InventoryUtils.clickSlot(InventoryUtils.toMenuSlot(hotbarSlot), 0, ContainerInput.PICKUP);
          } else if (InventoryUtils.isHotbarFull()) {
-            InventoryUtils.clickSlot(sourceSlot, 0, ClickType.QUICK_MOVE);
+            InventoryUtils.clickSlot(sourceSlot, 0, ContainerInput.QUICK_MOVE);
          } else if (useSwap) {
-            InventoryUtils.clickSlot(sourceSlot, hotbarSlot, ClickType.SWAP);
+            InventoryUtils.clickSlot(sourceSlot, hotbarSlot, ContainerInput.SWAP);
          } else {
             InventoryUtils.swapSlotsWithPickup(sourceSlot, InventoryUtils.toMenuSlot(hotbarSlot));
          }
@@ -135,7 +135,7 @@ public class ReplenishModule extends Module {
       if (MovementPhysics.isLocalPlayerMoving() && this.motionSetting.getValue()) return;
       if (player.getDeltaMovement().y() > 0.0D && this.fallingSetting.getValue()) return;
       if (multiTaskModule.isItemUseRestricted()) return;
-      boolean containerOpen = ClientAccess.zioMinecraft.screen instanceof AbstractContainerScreen;
+      boolean containerOpen = ClientAccess.zioMinecraft.gui.screen() instanceof AbstractContainerScreen;
       for (int slot = 0; slot < 9; slot++) {
          ItemStack stack = player.getInventory().getItem(slot);
          RememberedStack remembered = this.rememberedHotbar.get(slot);
@@ -147,7 +147,7 @@ public class ReplenishModule extends Module {
          }
          this.rememberedHotbar.set(slot, RememberedStack.from(stack));
       }
-      if (containerOpen && !(ClientAccess.zioMinecraft.screen instanceof InventoryScreen)) return;
+      if (containerOpen && !(ClientAccess.zioMinecraft.gui.screen() instanceof InventoryScreen)) return;
       for (int slot = 0; slot < 9; slot++) {
          if (this.replenishStack(slot)) {
             this.replenishTimer.reset();
@@ -189,9 +189,9 @@ public class ReplenishModule extends Module {
             int containerId = ClientAccess.zioMinecraft.player.containerMenu.containerId;
             int clickSourceSlot = sourceSlot;
             byte mouseButton = 0;
-            ClickType quickMove = ClickType.QUICK_MOVE;
+            ContainerInput quickMove = ContainerInput.QUICK_MOVE;
             LocalPlayer clickPlayer = ClientAccess.zioMinecraft.player;
-            gameMode.handleInventoryMouseClick(containerId, clickSourceSlot, mouseButton, quickMove, clickPlayer);
+            gameMode.handleContainerInput(containerId, clickSourceSlot, mouseButton, quickMove, clickPlayer);
          } else {
             int conversionHotbarSlot = hotbarSlot;
             int targetSlot = InventoryUtils.toMenuSlot(conversionHotbarSlot);

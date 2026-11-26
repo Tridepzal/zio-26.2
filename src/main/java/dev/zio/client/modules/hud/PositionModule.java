@@ -191,7 +191,7 @@ public class PositionModule extends HudWidgetModule {
                Vec3 displayPosition = ClientAccess.zioMinecraft.player.position();
                FreecamModule freecamForEnabledCheck = freecam;
                if (freecamForEnabledCheck.isToggled()) {
-                  Camera camera = ClientAccess.zioMinecraft.gameRenderer.getMainCamera();
+                  Camera camera = ClientAccess.zioMinecraft.gameRenderer.mainCamera();
                   Vec3 cameraPosition = camera.position();
                   double playerHeight = ClientAccess.zioMinecraft.player.getBbHeight();
                   displayPosition = cameraPosition.subtract(0.0D, playerHeight, 0.0D);

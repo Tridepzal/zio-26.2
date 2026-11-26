@@ -43,7 +43,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -258,7 +258,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
 
    @Override
    public void renderContents(
-      GuiGraphics graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+      GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
    ) {
       this.searchFocusAnimation
          .setTarget(

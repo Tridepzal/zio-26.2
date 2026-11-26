@@ -9,7 +9,7 @@
 
 package dev.zio.client.render;
 
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.zio.client.render.compat.MultiBufferSource;
 
 public final class BufferSourceUtils {
    private BufferSourceUtils() {

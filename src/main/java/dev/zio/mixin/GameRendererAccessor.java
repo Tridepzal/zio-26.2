@@ -13,7 +13,11 @@ import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.GlobalSettingsUniform;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import org.joml.Matrix4fc;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
@@ -22,12 +26,19 @@ public interface GameRendererAccessor {
    @Accessor("resourcePool")
    CrossFrameResourcePool getPool();
 
+   @Mutable
+   @Accessor("mainRenderTarget")
+   void zio$setMainRenderTarget(RenderTarget mainRenderTarget);
+
    @Accessor("globalSettingsUniform")
    GlobalSettingsUniform getGlobalSettings();
 
    @Invoker("bobView")
-   void zio$bobView(PoseStack poses, float partialTick);
+   void zio$bobView(CameraRenderState cameraState, PoseStack poses);
 
    @Invoker("bobHurt")
-   void zio$bobViewHurt(PoseStack poses, float partialTick);
+   void zio$bobViewHurt(CameraRenderState cameraState, PoseStack poses);
+
+   @Invoker("renderItemInHand")
+   void zio$renderItemInHand(CameraRenderState cameraState, float deltaPartialTick, Matrix4fc modelViewMatrix);
 }

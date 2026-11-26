@@ -9,6 +9,7 @@
 
 package dev.zio.client.gui.screens;
 
+import dev.zio.mixin.GuiAccessor;
 import dev.zio.client.ClientAccess;
 import dev.zio.mixin.MinecraftAccessor;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
@@ -29,14 +30,14 @@ public class ConfirmGameCloseScreen extends ConfirmScreen {
    private static final class CloseConfirmationHandler implements BooleanConsumer, ClientAccess {
       @Override
       public void accept(boolean confirmed) {
-         if (!((MinecraftAccessor)ClientAccess.zioMinecraft).zio$isDisconnecting()) {
+         if (!((GuiAccessor)ClientAccess.zioMinecraft.gui).zio$isDisconnecting()) {
             Minecraft client = ClientAccess.zioMinecraft;
-            client.setScreen(null);
+            client.gui.setScreen(null);
          }
 
          if (confirmed) {
             Minecraft client = ClientAccess.zioMinecraft;
-            client.destroy();
+            client.exitWorldAndClose();
          } else {
             Minecraft client = ClientAccess.zioMinecraft;
             long windowHandle = (client.getWindow()).handle();

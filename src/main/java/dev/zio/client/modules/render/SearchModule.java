@@ -658,7 +658,7 @@ public class SearchModule extends Module {
       }
 
       private static Vec3 getBlockCenter(BlockPos position) {
-         return position.getCenter();
+         return Vec3.atCenterOf(position);
       }
    }
 }

@@ -33,7 +33,7 @@ public class ItemListComponent extends AbstractItemListComponent<Item> {
 
    @Override
    public String getEntryLabel(Item item) {
-      return item.getName().getString();
+      return item.getName(item.getDefaultInstance()).getString();
    }
 
    @Override

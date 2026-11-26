@@ -25,7 +25,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import net.minecraft.client.GuiMessage.Line;
+import net.minecraft.client.multiplayer.chat.GuiMessage.Line;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.ChatComponent;
@@ -66,10 +66,10 @@ public final class PanicCommand extends Command {
       }
 
       Gui recentChatGui = ClientAccess.zioMinecraft.gui;
-      ChatComponent recentChat = recentChatGui.getChat();
+      ChatComponent recentChat = recentChatGui.hud.getChat();
       recentChat.getRecentChat().removeIf((Predicate<String>)message -> message.startsWith(previousPrefix));
       Gui visibleChatGui = ClientAccess.zioMinecraft.gui;
-      ((VisibleChatLinesAccess)visibleChatGui.getChat()).getVisible().removeIf((Predicate<Line>)line -> {
+      ((VisibleChatLinesAccess)visibleChatGui.hud.getChat()).getVisible().removeIf((Predicate<Line>)line -> {
          ChatLineAccess access = (ChatLineAccess)(Object)line;
          if (access.getSignature() != null) {
             MessageSignature signature = access.getSignature();
@@ -81,7 +81,7 @@ public final class PanicCommand extends Command {
          return false;
       });
       Gui remainingChatGui = ClientAccess.zioMinecraft.gui;
-      ChatComponent remainingChat = remainingChatGui.getChat();
+      ChatComponent remainingChat = remainingChatGui.hud.getChat();
       remainingChat.getRecentChat().removeIf((Predicate<String>)message -> message.startsWith(previousPrefix));
    }
 
@@ -96,12 +96,12 @@ public final class PanicCommand extends Command {
                      this.unload();
                   }
                   Minecraft currentMinecraft = ClientAccess.zioMinecraft;
-                  currentMinecraft.setScreen(null);
+                  currentMinecraft.gui.setScreen(null);
                }),
                Component.literal("Unload the client."),
                Component.literal("Continue?")
             );
-            minecraft.setScreen(confirmationScreen);
+            minecraft.gui.setScreen(confirmationScreen);
          });
          return 1;
       };

@@ -10,7 +10,7 @@
 package dev.zio.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.buffers.GpuBuffer.MappedView;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.zio.client.ClientContext;
 import dev.zio.client.modules.render.NoRenderModule;
@@ -39,7 +39,7 @@ public abstract class FogRendererMixin {
    @Unique
    private SkyboxModule.FogDistances capturedFogDistances;
 
-   @Inject(method = "updateBuffer", at = @At("HEAD"))
+   @Inject(method = "updateBuffer(Ljava/nio/ByteBuffer;ILorg/joml/Vector4f;FFFFFF)V", at = @At("HEAD"))
    private void captureFogDistances(
       ByteBuffer buffer, int bufferOffset, Vector4f fogColor, float environmentalStart, float environmentalEnd, float renderDistanceStart, float renderDistanceEnd, float skyEnd, float cloudsEnd, CallbackInfo callback
    ) {
@@ -48,18 +48,11 @@ public abstract class FogRendererMixin {
       );
    }
 
-   @Inject(
-      method = "setupFog",
-      at = @At(
-         value = "INVOKE",
-         target = "Lcom/mojang/blaze3d/systems/RenderSystem;getDevice()Lcom/mojang/blaze3d/systems/GpuDevice;",
-         shift = Shift.BEFORE,
-         remap = false
-      )
-   )
+   @Inject(method = "setupFog", at = @At("RETURN"))
    private void applyNoRenderFogSettings(
-      Camera camera, int renderDistance, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<Vector4f> callback, @Local Vector4f fogColor, @Local FogData fogData
+      Camera camera, int renderDistance, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level, CallbackInfoReturnable<FogData> callback
    ) {
+      FogData fogData = callback.getReturnValue();
       if (noRenderModule.isToggled()
          && noRenderModule.fogSetting.getValue()) {
          noRenderModule.applyFogSettings(
@@ -74,44 +67,29 @@ public abstract class FogRendererMixin {
          float green = configuredColor.getGreen() / 255.0F;
          float blue = configuredColor.getBlue() / 255.0F;
          float alpha = configuredColor.getAlpha() / 255.0F;
-         fogColor.set(red, green, blue, alpha);
+         fogData.color.set(red, green, blue, alpha);
       }
    }
 
-   @Inject(method = "setupFog", at = @At("TAIL"))
-   private void updateSplitSkyFogBuffer(
-      Camera camera, int renderDistance, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<Vector4f> callback
-   ) {
+   @Inject(method = "updateBuffer(Lnet/minecraft/client/renderer/fog/FogData;)V", at = @At("TAIL"))
+   private void updateSplitSkyFogBuffer(FogData fog, CallbackInfo callback) {
       if (skyboxModule.isToggled()
          && skyboxModule.splitFogSetting.getValue()
          && this.capturedFogDistances != null) {
          Color backgroundColor = skyboxModule.backgroundSetting.getValue();
          Vector4f skyColor = new Vector4f(backgroundColor.getRed(), backgroundColor.getGreen(), backgroundColor.getBlue(), backgroundColor.getAlpha()).div(255.0F);
 
-         try (MappedView mappedBuffer = RenderSystem.getDevice()
-               .createCommandEncoder()
-               .mapBuffer(
-                  skyboxModule.getSkyFogBuffer()
-                     .currentBuffer(),
-                  false,
-                  true
-               )) {
+         try (GpuBufferSlice.MappedView mappedBuffer = skyboxModule.getSkyFogBuffer().currentBuffer().slice().map(false, true)) {
             this.updateBuffer(
                mappedBuffer.data(),
                0,
                skyColor,
-               this.capturedFogDistances
-                  .environmentalStart(),
-               this.capturedFogDistances
-                  .environmentalEnd(),
-               this.capturedFogDistances
-                  .renderDistanceStart(),
-               this.capturedFogDistances
-                  .renderDistanceEnd(),
-               this.capturedFogDistances
-                  .skyEnd(),
-               this.capturedFogDistances
-                  .cloudsEnd()
+               this.capturedFogDistances.environmentalStart(),
+               this.capturedFogDistances.environmentalEnd(),
+               this.capturedFogDistances.renderDistanceStart(),
+               this.capturedFogDistances.renderDistanceEnd(),
+               this.capturedFogDistances.skyEnd(),
+               this.capturedFogDistances.cloudsEnd()
             );
          }
       }

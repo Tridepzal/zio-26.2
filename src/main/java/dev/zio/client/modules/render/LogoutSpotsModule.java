@@ -10,6 +10,7 @@
 package dev.zio.client.modules.render;
 
 
+import dev.zio.client.render.compat.SharedBuffers;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.commands.FakeplayerCommand;
@@ -86,7 +87,6 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.world.entity.Pose;
@@ -357,7 +357,7 @@ public class LogoutSpotsModule extends Module {
                if (dimension == WorldUtils.getDimension()) {
                   AABB distanceBox = entry.getValue().boundingBox;
                   Vec3 capturedBoxCenter = distanceBox.getCenter();
-                  Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.getMainCamera()).position();
+                  Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.mainCamera()).position();
                   double distance = capturedBoxCenter.distanceTo(cameraPosition);
                   Float maximumDistance = this.distanceSetting.getValue();
                   if (distance > maximumDistance.floatValue()) {
@@ -401,10 +401,8 @@ public class LogoutSpotsModule extends Module {
                            1.0F, 1.0F, 1.0F, alpha
                         );
                         RenderUtils modelRenderer = RenderUtils.INSTANCE;
-
-                        RenderBuffers renderBuffers = ClientAccess.zioMinecraft.renderBuffers();
                         modelRenderer.renderEntity(
-                           playerModel, 1.0F, poses, renderBuffers.bufferSource()
+                           playerModel, 1.0F, poses, SharedBuffers.bufferSource()
                         );
                         RenderUtils.INSTANCE
                            .flushEntities();
@@ -471,7 +469,7 @@ public class LogoutSpotsModule extends Module {
                      }
 
                      GameRenderer tagGameRenderer = ClientAccess.zioMinecraft.gameRenderer;
-                     Camera tagCamera = tagGameRenderer.getMainCamera();
+                     Camera tagCamera = tagGameRenderer.mainCamera();
                      Vec3 capturedTagCameraPosition = tagCamera.position();
                      Setting<Float> textScaleOption = this.textScaleSetting;
                      Float configuredTextScale = textScaleOption.getValue();

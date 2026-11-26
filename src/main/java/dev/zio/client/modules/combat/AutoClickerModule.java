@@ -82,7 +82,7 @@ public class AutoClickerModule extends Module {
 
    private void performClick() {
       if (multiTaskModule.isToggled()) {
-         if (ClientAccess.zioMinecraft.player.isUsingItem() || ClientAccess.zioMinecraft.screen != null) {
+         if (ClientAccess.zioMinecraft.player.isUsingItem() || ClientAccess.zioMinecraft.gui.screen() != null) {
             (this.modeSetting.getValue()).clickDirectly();
             return;
          }

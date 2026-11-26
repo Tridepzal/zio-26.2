@@ -9,6 +9,7 @@
 
 package dev.zio.client.render;
 
+import dev.zio.client.render.compat.FontCompat;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.modules.client.FontsModule;
@@ -157,8 +158,8 @@ public final class FontRenderer implements ClientAccess {
                poses, text.getVisualOrderText(), x, y, argb, true
             );
       } else {
-         ClientAccess.zioMinecraft.font
-            .drawInBatch(
+         FontCompat.drawInBatch(
+               ClientAccess.zioMinecraft.font,
                text,
                (int)x,
                (int)y,
@@ -198,8 +199,8 @@ public final class FontRenderer implements ClientAccess {
                poses, text.getVisualOrderText(), x, y, argb, false
             );
       } else {
-         ClientAccess.zioMinecraft.font
-            .drawInBatch(
+         FontCompat.drawInBatch(
+               ClientAccess.zioMinecraft.font,
                text,
                (int)x,
                (int)y,

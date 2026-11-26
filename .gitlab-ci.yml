@@ -9,13 +9,8 @@ build-client:
   image: gradle:9.7.0-jdk25
   tags:
     - spectrum
-  before_script:
-    - curl --fail --silent --show-error --location --retry 2 --output /tmp/zio-jdk21.tar.gz https://mirror.metanet.ch/gentoo/distfiles/66/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13_9.tar.gz
-    - echo 'd7f5d5cf865a2902b70ff549b97586a7d3f234e016f041ab447ea740c7d66d1c  /tmp/zio-jdk21.tar.gz' | sha256sum -c
-    - mkdir -p /tmp/zio-jdk21
-    - tar --extract --gzip --no-same-owner --strip-components=1 --file=/tmp/zio-jdk21.tar.gz --directory=/tmp/zio-jdk21
   script:
-    - gradle --gradle-user-home "$CI_PROJECT_DIR/.gradle-user-home" build --stacktrace --no-daemon --max-workers=1 -Dorg.gradle.jvmargs="-Xmx2304m" -Porg.gradle.java.installations.paths=/tmp/zio-jdk21
+    - gradle --gradle-user-home "$CI_PROJECT_DIR/.gradle-user-home" build --stacktrace --no-daemon --max-workers=1 -Dorg.gradle.jvmargs="-Xmx2304m"
     - mkdir -p dist
     - cp "build/libs/zio-$(sed -n 's/^version=//p' gradle.properties).jar" dist/zio.jar
   artifacts:

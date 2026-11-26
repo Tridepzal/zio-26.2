@@ -91,7 +91,7 @@ public class RegistrySetScreen<E> extends ClientScreen {
       if (this.parentScreen instanceof ClientScreen parentClientScreen) {
          parentClientScreen.open();
       } else {
-         ClientAccess.zioMinecraft.setScreen(
+         ClientAccess.zioMinecraft.gui.setScreen(
             this.parentScreen
          );
       }

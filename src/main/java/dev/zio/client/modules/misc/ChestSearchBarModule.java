@@ -21,7 +21,7 @@ import dev.zio.client.settings.BooleanSetting;
 import dev.zio.client.settings.Setting;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
@@ -67,7 +67,7 @@ public class ChestSearchBarModule extends Module {
    @EventHandler
    private void onRender(AbstractContainerScreenEvent event) {
       ChestSearchController searchControllerSnapshot = ChestSearchController.INSTANCE;
-      GuiGraphics graphicsSnapshot = event.getGraphics();
+      GuiGraphicsExtractor graphicsSnapshot = event.getGraphics();
       Screen screenSnapshot = event.getScreen();
       PoseStack poseSnapshot = event.getPoseStack();
       float mouseXSnapshot = event.getMouseX();
@@ -80,14 +80,14 @@ public class ChestSearchBarModule extends Module {
          if (KeyUtils.isPhysicalKeyDown(70)) {
 
             if (KeyUtils.isControlDown()) {
-               Screen focusScreen = ClientAccess.zioMinecraft.screen;
+               Screen focusScreen = ClientAccess.zioMinecraft.gui.screen();
                EditBox focusTarget = ChestSearchController.searchBox;
                focusScreen.setFocused(focusTarget);
             }
          }
 
          if (KeyUtils.isPhysicalKeyDown(257)) {
-            Screen focusScreen = ClientAccess.zioMinecraft.screen;
+            Screen focusScreen = ClientAccess.zioMinecraft.gui.screen();
             focusScreen.setFocused(null);
          }
       }

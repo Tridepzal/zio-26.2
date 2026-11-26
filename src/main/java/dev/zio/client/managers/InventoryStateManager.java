@@ -76,7 +76,7 @@ public final class InventoryStateManager implements ClientAccess {
       if (this.clickBatching != batching) {
          this.clickBatching = batching;
 
-         if (!(ClientAccess.zioMinecraft.screen instanceof AbstractContainerScreen)) {
+         if (!(ClientAccess.zioMinecraft.gui.screen() instanceof AbstractContainerScreen)) {
             if (RotationManager.isMovementSyncEnabled()) {
                XCarryModule xCarryModule = xCarry;
                if (!xCarryModule.isToggled()
@@ -330,7 +330,7 @@ public final class InventoryStateManager implements ClientAccess {
 
       this.localEntityEventPending = false;
       if (xCarry.isToggled()
-         || ClientAccess.zioMinecraft.screen instanceof AbstractContainerScreen) {
+         || ClientAccess.zioMinecraft.gui.screen() instanceof AbstractContainerScreen) {
          return;
       }
       ElapsedTimer capturedTimer = this.lastClickTimer;

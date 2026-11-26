@@ -9,6 +9,7 @@
 
 package dev.zio.client.managers;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.modules.misc.SwingModule.HandChoice;
 
 import dev.zio.client.utils.combat.BoundingBoxUtils;
@@ -152,7 +153,7 @@ public final class SwingInteractionManager implements ClientAccess {
    ) {
       PacketEvent.Receive packetEvent = event;
       if (packetEvent.getPacket() instanceof ClientboundAddEntityPacket packet) {
-         if (packet.getType() == EntityType.END_CRYSTAL) {
+         if (packet.getType() == EntityTypes.END_CRYSTAL) {
             EntityType spawnTypeSnapshot = packet.getType();
             double spawnXSnapshot = packet.getX();
             double spawnYSnapshot = packet.getY();

@@ -14,7 +14,7 @@ import dev.zio.client.ClientContext;
 import dev.zio.client.managers.CommandRegistry;
 import dev.zio.client.modules.render.NoRenderModule;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import org.jetbrains.annotations.Nullable;
@@ -34,7 +34,7 @@ public abstract class ScreenMixin {
    protected Minecraft minecraft;
 
    @Shadow
-   protected abstract void renderMenuBackground(GuiGraphics graphics);
+   protected abstract void extractMenuBackground(GuiGraphicsExtractor graphics);
 
    @Inject(method = "clickCommandAction", at = @At("HEAD"), cancellable = true)
    private static void dispatchClientCommandAction(
@@ -48,25 +48,25 @@ public abstract class ScreenMixin {
       }
    }
 
-   @Inject(method = "renderTransparentBackground", at = @At("HEAD"), cancellable = true)
-   private void suppressScreenTint(GuiGraphics graphics, CallbackInfo callback) {
+   @Inject(method = "extractTransparentBackground", at = @At("HEAD"), cancellable = true)
+   private void suppressScreenTint(GuiGraphicsExtractor graphics, CallbackInfo callback) {
       if (noRenderModule.shouldHideScreenTint()) {
          callback.cancel();
       }
    }
 
    @Inject(
-      method = "renderBackground",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;renderBlurredBackground(Lnet/minecraft/client/gui/GuiGraphics;)V", shift = Shift.BEFORE),
+      method = "extractBackground",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractBlurredBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", shift = Shift.BEFORE),
       cancellable = true
    )
    private void replaceBlurredScreenBackground(
-      GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
+      GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
    ) {
       if (blurModule.isToggled()
          && this.minecraft.level != null
          && this.minecraft.player != null) {
-         this.renderMenuBackground(graphics);
+         this.extractMenuBackground(graphics);
          callback.cancel();
       }
    }

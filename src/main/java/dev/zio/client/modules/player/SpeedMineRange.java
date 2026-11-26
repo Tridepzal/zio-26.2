@@ -26,7 +26,7 @@ final class SpeedMineRange {
    static boolean isInRange(BlockPos blockPos, float range) {
       if (!RotationManager.isMovementSyncEnabled()) {
          Vec3 eyePosition = ClientAccess.zioMinecraft.player.getEyePosition();
-         Vec3 blockCenter = blockPos.getCenter();
+         Vec3 blockCenter = Vec3.atCenterOf(blockPos);
          return eyePosition.distanceTo(blockCenter) <= range;
       }
 

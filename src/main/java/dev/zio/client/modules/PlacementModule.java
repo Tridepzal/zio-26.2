@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.events.EventStage;
 import dev.zio.client.managers.CrystalInteractionManager;
 import dev.zio.client.managers.RotationManager;
@@ -425,7 +426,7 @@ public abstract class PlacementModule extends Module {
       PacketEvent.Receive event
    ) {
       if (this.placementAttackSetting.getValue() && event.getPacket() instanceof ClientboundAddEntityPacket spawnPacket) {
-         if (spawnPacket.getType() == EntityType.END_CRYSTAL && this.shouldHandleCrystalSpawn()) {
+         if (spawnPacket.getType() == EntityTypes.END_CRYSTAL && this.shouldHandleCrystalSpawn()) {
             if (OffhandModule.isRecentSwapWindowActive()) {
                return;
             }
@@ -613,7 +614,7 @@ public abstract class PlacementModule extends Module {
 
          Vec3 eyeSnapshot = ClientAccess.zioMinecraft.player.getEyePosition();
 
-         Vec3 blockCenter = candidatePos.getCenter();
+         Vec3 blockCenter = Vec3.atCenterOf(candidatePos);
          double squaredDistance = eyeSnapshot.distanceToSqr(blockCenter);
 
          boolean allowAttack = this.placementAttackSetting.getValue();
@@ -723,7 +724,7 @@ public abstract class PlacementModule extends Module {
          }
       }
 
-      Vec3 blockCenterSnapshot = blockPos.getCenter();
+      Vec3 blockCenterSnapshot = Vec3.atCenterOf(blockPos);
       Direction rotationDirection = this.placementDirection;
       float[] rotations = RotationManager.getRotationsToFace(blockCenterSnapshot, rotationDirection);
 
@@ -788,7 +789,7 @@ public abstract class PlacementModule extends Module {
             ClientContext.featureBoxRenderer.addBox(this, blockPos);
          }
 
-         this.lastPlacementHitPosition = blockPos.getCenter();
+         this.lastPlacementHitPosition = Vec3.atCenterOf(blockPos);
          if (this.placementDirection != null) {
             double aimPointOffset = MathConstants.ONE_HALF;
             Direction aimPointDirection = this.placementDirection;

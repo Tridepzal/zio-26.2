@@ -13,7 +13,7 @@ import dev.zio.client.ClientAccess;
 import dev.zio.client.utils.inventory.InventoryUtils;
 
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 
 public class OffhandSwapStrategy implements ActionSwapStrategy {
@@ -28,14 +28,14 @@ public class OffhandSwapStrategy implements ActionSwapStrategy {
    public void apply(SwapSlots slots) {
       MultiPlayerGameMode gameMode = ClientAccess.zioMinecraft.gameMode;
       int containerId = ClientAccess.zioMinecraft.player.containerMenu.containerId;
-      gameMode.handleInventoryMouseClick(containerId, slots.sourceSlot(), 40, ClickType.SWAP, ClientAccess.zioMinecraft.player);
+      gameMode.handleContainerInput(containerId, slots.sourceSlot(), 40, ContainerInput.SWAP, ClientAccess.zioMinecraft.player);
    }
 
    @Override
    public void undo(SwapSlots slots) {
       MultiPlayerGameMode gameMode = ClientAccess.zioMinecraft.gameMode;
       int containerId = ClientAccess.zioMinecraft.player.containerMenu.containerId;
-      gameMode.handleInventoryMouseClick(containerId, slots.sourceSlot(), 40, ClickType.SWAP, ClientAccess.zioMinecraft.player);
+      gameMode.handleContainerInput(containerId, slots.sourceSlot(), 40, ContainerInput.SWAP, ClientAccess.zioMinecraft.player);
    }
 
 }

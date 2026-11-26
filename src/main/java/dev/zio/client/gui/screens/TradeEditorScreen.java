@@ -16,7 +16,7 @@ import dev.zio.client.render.GuiDrawUtils;
 import dev.zio.client.utils.inventory.TradeDefinition;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 
 public class TradeEditorScreen extends ClientScreen {
@@ -39,7 +39,7 @@ public class TradeEditorScreen extends ClientScreen {
 
    @Override
    public void renderContents(
-      GuiGraphics graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+      GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
    ) {
       GuiDrawUtils.flush();
       if (this.tooltipStack != null) {

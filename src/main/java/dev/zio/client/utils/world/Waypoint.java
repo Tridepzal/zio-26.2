@@ -9,6 +9,7 @@
 
 package dev.zio.client.utils.world;
 
+import dev.zio.client.utils.chat.ChatFormattingCompat;
 import dev.zio.client.utils.chat.ChatUtils;
 
 import dev.zio.client.managers.CommandRegistry;
@@ -68,7 +69,7 @@ public class Waypoint implements NamedEntry {
       if (this.isToggled()) {
          color = -1;
       } else {
-         Integer disabledColor = ChatFormatting.GRAY.getColor();
+         Integer disabledColor = ChatFormattingCompat.getColor(ChatFormatting.GRAY);
          color = disabledColor;
       }
 

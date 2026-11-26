@@ -28,7 +28,7 @@ public class DepthOfFieldPipeline extends ShaderPipeline {
    }
 
    public DepthOfFieldPipeline() {
-      super(ClientAccess.zioMinecraft.getMainRenderTarget());
+      super(ClientAccess.zioMinecraft.gameRenderer.mainRenderTarget());
 
       CompiledShaderProgram program = CompiledShaderProgram.fromResources(
          "base.vert", "multi/dof.frag"

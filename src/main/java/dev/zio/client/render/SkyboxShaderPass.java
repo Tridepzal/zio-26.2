@@ -50,11 +50,11 @@ public class SkyboxShaderPass extends BaseShaderPass implements ReloadableShader
    @Override
    public void updateUniforms() {
       Minecraft client = Minecraft.getInstance();
-      RenderTarget target = client.getMainRenderTarget();
+      RenderTarget target = client.gameRenderer.mainRenderTarget();
       int screenWidth = target.width;
       int screenHeight = target.height;
       float aspectRatio = (float)screenWidth / screenHeight;
-      Camera camera = client.gameRenderer.getMainCamera();
+      Camera camera = client.gameRenderer.mainCamera();
       float parallax = SKYBOX_MODULE.getParallax();
       float mouseX = camera.yRot() / 180.0F * aspectRatio * parallax;
       float mouseY = -camera.xRot() / 90.0F * parallax;

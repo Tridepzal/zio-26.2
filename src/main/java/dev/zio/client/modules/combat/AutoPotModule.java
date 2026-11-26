@@ -128,7 +128,7 @@ public class AutoPotModule extends Module {
                return block.distToCenterSqr(distanceX, distanceY, distanceZ);
             }));
          BlockPos nearestBlock = nearestBlockOptional.orElse(playerBlockPosition);
-         Vec3 nearestCenter = nearestBlock.getCenter();
+         Vec3 nearestCenter = Vec3.atCenterOf(nearestBlock);
 
          return RotationManager.getRotationsToPosition(nearestCenter);
       }

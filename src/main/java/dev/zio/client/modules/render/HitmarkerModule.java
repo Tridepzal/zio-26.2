@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.render;
 
+import net.minecraft.network.protocol.Packet;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.commands.FakeplayerCommand;
@@ -33,7 +34,6 @@ import dev.zio.client.settings.Setting;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.zio.mixin.ServerboundInteractPacketAccessor;
 import java.awt.Color;
 import java.util.function.Predicate;
 import net.minecraft.client.Camera;
@@ -125,11 +125,11 @@ public class HitmarkerModule extends Module {
             soundManagerCapture.playSound(soundIdentifierCapture, volume);
          }
       }
-      if (ClientAccess.zioMinecraft.options.hideGui) {
+      if (ClientAccess.zioMinecraft.gui.hud.isHidden()) {
          return;
       }
       GameRenderer gameRenderer = ClientAccess.zioMinecraft.gameRenderer;
-      Camera camera = gameRenderer.getMainCamera();
+      Camera camera = gameRenderer.mainCamera();
       if (camera.isDetached()) {
          return;
       }
@@ -249,14 +249,14 @@ public class HitmarkerModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      if (!(event.getPacket() instanceof ServerboundInteractPacket packet)) {
+      if (!(event.getPacket() instanceof Packet<?> packet && InteractPacketUtils.isEntityPacket(packet))) {
          return;
       }
       if (InteractPacketUtils.getAction(packet) != InteractPacketUtils.Action.ATTACK) {
          return;
       }
       ClientLevel levelCapture = ClientAccess.zioMinecraft.level;
-      int entityId = ((ServerboundInteractPacketAccessor)packet).getEntityId();
+      int entityId = InteractPacketUtils.getEntityId(packet);
       Entity target = levelCapture.getEntity(entityId);
       long elapsedMillis = System.currentTimeMillis()
          - this.lastHitTime;

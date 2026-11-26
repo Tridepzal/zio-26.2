@@ -45,7 +45,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -89,9 +89,9 @@ public class AutoEatModule extends Module {
       MultiPlayerGameMode gameMode = ClientAccess.zioMinecraft.gameMode;
       int containerId = ClientAccess.zioMinecraft.player.containerMenu.containerId;
       int selectedHotbarSlot = ClientAccess.zioMinecraft.player.getInventory().getSelectedSlot();
-      ClickType clickType = ClickType.SWAP;
+      ContainerInput clickType = ContainerInput.SWAP;
       LocalPlayer clickPlayer = ClientAccess.zioMinecraft.player;
-      gameMode.handleInventoryMouseClick(containerId, containerSlot, selectedHotbarSlot, clickType, clickPlayer);
+      gameMode.handleContainerInput(containerId, containerSlot, selectedHotbarSlot, clickType, clickPlayer);
    }
 
    @EventHandler

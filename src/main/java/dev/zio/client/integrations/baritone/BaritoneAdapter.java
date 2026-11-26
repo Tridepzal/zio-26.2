@@ -9,6 +9,8 @@
 
 package dev.zio.client.integrations.baritone;
 
+import net.minecraft.client.multiplayer.chat.GuiMessageSource;
+import dev.zio.mixin.ChatComponentInvoker;
 import dev.zio.client.utils.chat.ChatUtils;
 
 import dev.zio.client.ClientAccess;
@@ -32,7 +34,7 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import it.unimi.dsi.fastutil.objects.ObjectSets;
 import java.util.List;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.player.LocalPlayer;
@@ -75,7 +77,7 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
          BetterBlockPos minimum = selection.min();
          BetterBlockPos maximum = selection.max();
          AABB bounds = AABB.encapsulatingFullBlocks(minimum, maximum);
-         Vec3 center = position.getCenter();
+         Vec3 center = Vec3.atCenterOf(position);
          if (bounds.contains(center)) {
             return true;
          }
@@ -137,9 +139,9 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
          siblings = copiedMessage.getSiblings();
          siblings.addFirst(ChatUtils.createPrefix());
          Gui gui = ClientAccess.zioMinecraft.gui;
-         ChatComponent chat = gui.getChat();
+         ChatComponent chat = gui.hud.getChat();
          GuiMessageTag tag = ChatUtils.MESSAGE_TAG;
-         chat.addMessage(copiedMessage, null, tag);
+         ((ChatComponentInvoker)chat).zio$addMessage(copiedMessage, null, GuiMessageSource.SYSTEM_CLIENT, tag);
       };
    }
 

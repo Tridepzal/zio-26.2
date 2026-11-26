@@ -139,8 +139,8 @@ public final class ObstaclePasserModule extends Module {
       ChunkPos capturedChunk = ClientAccess.zioMinecraft.player.chunkPosition();
 
       if (!ChunkPos.rangeClosed(capturedChunk, 2).allMatch(chunk -> {
-         int chunkZ = chunk.z;
-         int chunkX = chunk.x;
+         int chunkZ = chunk.z();
+         int chunkX = chunk.x();
          return chunkSource.hasChunk(chunkX, chunkZ);
       })) {
          if (this.onlyLoadedSetting.getValue()) {
@@ -163,7 +163,7 @@ public final class ObstaclePasserModule extends Module {
       if (ClientContext.baritoneBridge.isPathingOrCalculating()) {
          BlockPos activeTarget = ClientContext.baritoneBridge.getGoalPosition();
          if (activeTarget != null) {
-            Vec3 targetCenter = activeTarget.getBottomCenter();
+            Vec3 targetCenter = Vec3.atBottomCenterOf(activeTarget);
             Vec3 yawOrigin = ClientAccess.zioMinecraft.player.position();
             float targetYaw = RotationManager.calculateRotations(yawOrigin, targetCenter)[0];
             float currentTravelYaw = this.getTravelYaw();
@@ -230,7 +230,7 @@ public final class ObstaclePasserModule extends Module {
             }
          }
 
-         Vec3 anchorCenter = this.anchorPosition.getBottomCenter();
+         Vec3 anchorCenter = Vec3.atBottomCenterOf(this.anchorPosition);
          float projectionYaw = this.getTravelYaw();
          Vec3 horizontalDirection = this.createHorizontalDirection(projectionYaw);
          Vec3 playerPosition = ClientAccess.zioMinecraft.player.position();

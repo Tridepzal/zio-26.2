@@ -9,6 +9,7 @@
 
 package dev.zio.client.render;
 
+import dev.zio.mixin.GameRendererAccessor;
 import dev.zio.client.ClientAccess;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -48,7 +49,7 @@ public final class RenderTargetUtils implements ClientAccess {
 
    public static void overrideRenderTargets(RenderTarget target) {
       TargetState previous = new TargetState(
-         ClientAccess.zioMinecraft.getMainRenderTarget(),
+         ClientAccess.zioMinecraft.gameRenderer.mainRenderTarget(),
          RenderSystem.outputColorTextureOverride,
          RenderSystem.outputDepthTextureOverride
       );
@@ -63,7 +64,7 @@ public final class RenderTargetUtils implements ClientAccess {
    private record TargetState(RenderTarget mainTarget, GpuTextureView colorOverride, GpuTextureView depthOverride) {}
 
    public static void setMainRenderTarget(RenderTarget target) {
-      ((MinecraftAccessor)ClientAccess.zioMinecraft).zio$setFramebuffer(target);
+      ((GameRendererAccessor)ClientAccess.zioMinecraft.gameRenderer).zio$setMainRenderTarget(target);
    }
 
    public static String readShaderSource(String resourcePath) {

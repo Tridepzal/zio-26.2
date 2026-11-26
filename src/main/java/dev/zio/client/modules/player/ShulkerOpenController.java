@@ -68,7 +68,7 @@ public class ShulkerOpenController extends ChestStealerController {
 
    @EventHandler
    public void openPendingShulker() {
-      Screen screen = ClientAccess.zioMinecraft.screen;
+      Screen screen = ClientAccess.zioMinecraft.gui.screen();
       if (!InventoryUtils.isEnderChestScreen(screen)) {
          LocalPlayer player = ClientAccess.zioMinecraft.player;
          ItemStack heldStack = player.getMainHandItem();
@@ -82,7 +82,7 @@ public class ShulkerOpenController extends ChestStealerController {
                );
                BlockPos supportPosition = position.relative(direction);
                Direction hitDirection = direction.getOpposite();
-               Vec3 supportCenter = supportPosition.getCenter();
+               Vec3 supportCenter = Vec3.atCenterOf(supportPosition);
 
                double hitOffset = 0.5D;
                Vec3 hitPosition = supportCenter.relative(hitDirection, hitOffset);
@@ -113,14 +113,14 @@ public class ShulkerOpenController extends ChestStealerController {
       if (center == null) {
          searchOrigin = ClientAccess.zioMinecraft.player.getEyePosition();
       } else {
-         searchOrigin = center.getBottomCenter();
+         searchOrigin = Vec3.atBottomCenterOf(center);
       }
 
       Vec3 searchCenter = ClientAccess.zioMinecraft.player.getEyePosition();
 
       float searchRadius = 4.0F;
       Stream<BlockPos> usableCandidates = WorldUtils.streamSphereBlocks(searchCenter, searchRadius).filter(this::isUsableShulker);
-      Comparator<BlockPos> byDistance = Comparator.comparingDouble(candidate -> searchOrigin.distanceToSqr(candidate.getCenter()));
+      Comparator<BlockPos> byDistance = Comparator.comparingDouble(candidate -> searchOrigin.distanceToSqr(Vec3.atCenterOf(candidate)));
       return usableCandidates.min(byDistance).orElse(null);
    }
 

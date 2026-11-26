@@ -1,15 +1,16 @@
-#version 150
+#version 330
 
 layout(std140) uniform LightmapInfo {
-    float AmbientLightFactor;
     float SkyFactor;
     float BlockFactor;
     float NightVisionFactor;
     float DarknessScale;
-    float DarkenWorldFactor;
+    float BossOverlayWorldDarkeningFactor;
     float BrightnessFactor;
+    vec3 BlockLightTint;
     vec3 SkyLightColor;
-    vec3 AmbienceColor;
+    vec3 AmbientColor;
+    vec3 NightVisionColor;
 } lightmapInfo;
 
 in vec2 texCoord;
@@ -17,8 +18,7 @@ in vec2 texCoord;
 out vec4 fragColor;
 
 float get_brightness(float level) {
-    float curved_level = level / (4.0 - 3.0 * level);
-    return mix(curved_level, 1.0, lightmapInfo.AmbientLightFactor);
+    return level / (4.0 - 3.0 * level);
 }
 
 vec3 notGamma(vec3 x) {
@@ -42,9 +42,9 @@ void main() {
     color += lightmapInfo.SkyLightColor * sky_brightness;
     color = mix(color, vec3(0.75), 0.04);
 
-    if (lightmapInfo.AmbientLightFactor == 0.0f) {
+    {
         vec3 darkened_color = color * vec3(0.7, 0.6, 0.6);
-        color = mix(color, darkened_color, lightmapInfo.DarkenWorldFactor);
+        color = mix(color, darkened_color, lightmapInfo.BossOverlayWorldDarkeningFactor);
     }
 
     if (lightmapInfo.NightVisionFactor > 0.0) {
@@ -56,7 +56,7 @@ void main() {
         }
     }
 
-    if (lightmapInfo.AmbientLightFactor == 0.0f) {
+    {
         color = color - vec3(lightmapInfo.DarknessScale);
     }
 
@@ -67,7 +67,7 @@ void main() {
     float luminance = 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
 
     if (texCoord.x * 16 < 15 || texCoord.y * 16 < 15) {
-        fragColor = vec4(vec3(luminance) * lightmapInfo.AmbienceColor, 1.0);
+        fragColor = vec4(vec3(luminance) * lightmapInfo.AmbientColor, 1.0);
     } else {
         fragColor = vec4(1.0);
     }

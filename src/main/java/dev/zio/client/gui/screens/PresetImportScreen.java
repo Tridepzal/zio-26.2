@@ -105,7 +105,7 @@ public final class PresetImportScreen extends ClientScreen {
 
    @Override
    public void closeWithTransition() {
-      ClientAccess.zioMinecraft.setScreen(
+      ClientAccess.zioMinecraft.gui.setScreen(
          this.returnScreen
       );
    }
@@ -126,7 +126,7 @@ public final class PresetImportScreen extends ClientScreen {
       ClientContext.configurationManager
          .getPresetRegistry(targetCategory)
          .loadPresets();
-      ClientAccess.zioMinecraft.setScreen(
+      ClientAccess.zioMinecraft.gui.setScreen(
          this.returnScreen
       );
    }
@@ -158,7 +158,7 @@ public final class PresetImportScreen extends ClientScreen {
          return false;
       }
 
-      ClientAccess.zioMinecraft.setScreen(
+      ClientAccess.zioMinecraft.gui.setScreen(
          new PresetImportScreen(previousScreen, (Path)jsonPaths.getFirst())
       );
       return true;

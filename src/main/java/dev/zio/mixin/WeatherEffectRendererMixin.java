@@ -39,7 +39,7 @@ public class WeatherEffectRendererMixin implements ClientAccess {
 
    @ModifyExpressionValue(
       method = "extractRenderState",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getHeight(Lnet/minecraft/world/level/levelgen/Heightmap$Types;II)I")
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getHeight(Lnet/minecraft/world/level/levelgen/Heightmap$Types;II)I")
    )
    private int zio$forceWeatherBelowSurface(int originalHeight) {
       return ambienceModule.isToggled()
@@ -51,8 +51,8 @@ public class WeatherEffectRendererMixin implements ClientAccess {
    }
 
    @ModifyExpressionValue(
-      method = "getPrecipitationAt",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;getPrecipitationAt(Lnet/minecraft/core/BlockPos;I)Lnet/minecraft/world/level/biome/Biome$Precipitation;")
+      method = "extractRenderState",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getPrecipitationAt(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/biome/Biome$Precipitation;")
    )
    private Precipitation zio$overridePrecipitation(Precipitation originalPrecipitation) {
       Precipitation configuredPrecipitation = (ambienceModule.weatherSetting

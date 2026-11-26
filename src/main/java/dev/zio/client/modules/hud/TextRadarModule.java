@@ -56,7 +56,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+import dev.zio.client.render.compat.MultiBufferSource.BufferSource;
 import net.minecraft.core.ClientAsset.Texture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -227,7 +227,7 @@ public class TextRadarModule extends HudWidgetModule {
          case 1:
             ToDoubleFunction<Entity> angleMetric = entity -> {
                GameRenderer gameRenderer = ClientAccess.zioMinecraft.gameRenderer;
-               Camera camera = gameRenderer.getMainCamera();
+               Camera camera = gameRenderer.mainCamera();
                float cameraYaw = camera.yRot();
 
                float targetYaw = RotationManager.getRotationsToEntity(entity)[0];

@@ -39,7 +39,7 @@ public class ShulkerCleanupController extends ChestStealerController {
          if (blockEntity instanceof ShulkerBoxBlockEntity shulker) {
             if (shulker.getAnimationStatus() != AnimationStatus.CLOSED) {
                Vec3 eyePosition = ClientAccess.zioMinecraft.player.getEyePosition();
-               Vec3 shulkerCenter = blockEntity.getBlockPos().getCenter();
+               Vec3 shulkerCenter = Vec3.atCenterOf(blockEntity.getBlockPos());
                double distance = eyePosition.distanceTo(shulkerCenter);
                if (distance < nearestDistance) {
                   if (distance <= 5.0D) {
@@ -55,7 +55,7 @@ public class ShulkerCleanupController extends ChestStealerController {
    }
 
    public void tick() {
-      boolean shulkerScreenOpen = ClientAccess.zioMinecraft.screen instanceof ShulkerBoxScreen;
+      boolean shulkerScreenOpen = ClientAccess.zioMinecraft.gui.screen() instanceof ShulkerBoxScreen;
       if (this.wasShulkerScreenOpen && !shulkerScreenOpen) {
          BlockPos position = this.findOpenShulkerToBreak();
          if (position != null) {

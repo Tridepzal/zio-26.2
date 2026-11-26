@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.combat;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.PacketEvent;
@@ -118,7 +119,7 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -387,7 +388,7 @@ public class AutoCrystalModule extends Module {
 
                Vec3 distanceEyeSnapshot = this.eyePosition;
 
-               Vec3 center = this.scanPosition.getCenter();
+               Vec3 center = Vec3.atCenterOf(this.scanPosition);
                double distance = distanceEyeSnapshot.distanceTo(center);
 
                Float distanceLimit = this.placeRangeSetting.getValue();
@@ -541,7 +542,7 @@ public class AutoCrystalModule extends Module {
       }
 
       Vec3 eyeSnapshot = this.eyePosition;
-      Vec3 center = base.getCenter();
+      Vec3 center = Vec3.atCenterOf(base);
       double distance = eyeSnapshot.distanceTo(center);
 
       Float distanceRange = this.placeRangeSetting.getValue();
@@ -1129,7 +1130,7 @@ public class AutoCrystalModule extends Module {
 
          Vec3 eyePositionSnapshot = ClientAccess.zioMinecraft.player.getEyePosition();
 
-         Vec3 center = this.lastForcedBase.getCenter();
+         Vec3 center = Vec3.atCenterOf(this.lastForcedBase);
          double distance = eyePositionSnapshot.distanceTo(center);
 
          Float range = this.placeRangeSetting.getValue();
@@ -1181,7 +1182,7 @@ public class AutoCrystalModule extends Module {
          this.isPlacementFaceVisible(base, candidateDirection));
       Comparator<Direction> directionResultOrder = Comparator.comparing((Function<Direction, Double>)candidateDirection -> {
          Vec3 eyeSnapshot = this.eyePosition;
-         Vec3 centerSnapshot = base.getCenter();
+         Vec3 centerSnapshot = Vec3.atCenterOf(base);
          double faceOffset = MathConstants.ONE_HALF;
          Direction faceDirection = candidateDirection;
          Vec3 faceCenter = centerSnapshot.relative(faceDirection, faceOffset);
@@ -1221,7 +1222,7 @@ public class AutoCrystalModule extends Module {
       Direction direction = BlockInteractionUtils.findSupportDirection(
          base, strictDirection, minimumWallRange
       );
-      Vec3 hitPoint = base.getCenter();
+      Vec3 hitPoint = Vec3.atCenterOf(base);
       if (direction != null) {
          BlockSampleMode samplingMode = (this.multipointSetting.getValue()) ? BlockSampleMode.X8 : BlockSampleMode.FAST;
          Stream<Vec3> sampleResultCandidates = samplingMode.sampleFace(base, direction).stream().filter((Predicate<Vec3>)candidatePoint ->
@@ -1328,7 +1329,7 @@ public class AutoCrystalModule extends Module {
             ResourceKey bindingCurse = Enchantments.BINDING_CURSE;
             if (!EnchantmentUtils.hasEnchantment(bindingCurse, armorStack)) {
                int slotIndex = armorSlot.getContainerSlot();
-               ClickType clickType = ClickType.THROW;
+               ContainerInput clickType = ContainerInput.THROW;
                InventoryUtils.clickSlot(slotIndex, 1, clickType);
                break;
             }
@@ -1496,13 +1497,13 @@ public class AutoCrystalModule extends Module {
    }
 
    private void onCrystalSpawn(ClientboundAddEntityPacket packet) {
-      if (packet.getType() != EntityType.END_CRYSTAL || this.target == null) {
+      if (packet.getType() != EntityTypes.END_CRYSTAL || this.target == null) {
          return;
       }
 
       Vec3 spawnPosition = new Vec3(packet.getX(), packet.getY(), packet.getZ());
       if (this.lastPlacedBase != null) {
-         Vec3 placedCenter = this.lastPlacedBase.getCenter();
+         Vec3 placedCenter = Vec3.atCenterOf(this.lastPlacedBase);
          double placementDistanceSquared = spawnPosition.distanceToSqr(placedCenter);
          if (placementDistanceSquared <= 9.0D) {
             long spawnTime = System.currentTimeMillis();
@@ -1649,7 +1650,7 @@ public class AutoCrystalModule extends Module {
                }
             }
 
-            Vec3 centerSnapshot = base.getCenter();
+            Vec3 centerSnapshot = Vec3.atCenterOf(base);
             double faceOffset = MathConstants.ONE_HALF;
             Vec3 hitPoint = centerSnapshot.relative(direction, faceOffset);
             // Prefer an eligible corner; equal ranges use the fixed face hit below instead.
@@ -1671,11 +1672,11 @@ public class AutoCrystalModule extends Module {
             Setting<Float> wallRangeSetting = this.placeWallRangeSetting;
             if (Objects.equals(rangeValue, wallRangeSetting.getValue())) {
                if (direction.getAxis() == Axis.Y) {
-                  Vec3 verticalCenterSnapshot = base.getCenter();
+                  Vec3 verticalCenterSnapshot = Vec3.atCenterOf(base);
                   double verticalOffset = MathConstants.ONE_HALF;
                   hitPoint = verticalCenterSnapshot.relative(direction, verticalOffset);
                } else {
-                  Vec3 sideCenterSnapshot = base.getCenter();
+                  Vec3 sideCenterSnapshot = Vec3.atCenterOf(base);
                   double sideOffset = MathConstants.ONE_HALF;
                   Vec3 sidePosition = sideCenterSnapshot.relative(direction, sideOffset);
                   hitPoint = sidePosition.add(0.0, 0.5D, 0.0);

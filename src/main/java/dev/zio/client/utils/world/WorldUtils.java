@@ -157,8 +157,8 @@ public final class WorldUtils implements ClientAccess {
          Blocks.CRACKED_DEEPSLATE_TILES, Blocks.DEEPSLATE, Blocks.CHISELED_DEEPSLATE, Blocks.SCULK
       );
       TRIAL_CHAMBER_FLOOR_BLOCKS = List.of(
-         Blocks.WAXED_OXIDIZED_COPPER, Blocks.WAXED_OXIDIZED_CUT_COPPER, Blocks.WAXED_COPPER_BLOCK,
-         Blocks.WAXED_OXIDIZED_COPPER_GRATE, Blocks.CHISELED_TUFF_BRICKS
+         Blocks.COPPER_BLOCK.waxed().oxidized(), Blocks.CUT_COPPER.waxed().oxidized(), Blocks.COPPER_BLOCK.waxed().unaffected(),
+         Blocks.COPPER_GRATE.waxed().oxidized(), Blocks.CHISELED_TUFF_BRICKS
       );
    }
 
@@ -177,7 +177,7 @@ public final class WorldUtils implements ClientAccess {
 
    public static void reloadRenderer() {
       if (ClientAccess.zioMinecraft.level != null) {
-         ClientAccess.zioMinecraft.levelRenderer.allChanged();
+         ClientAccess.zioMinecraft.levelExtractor.allChanged();
       }
    }
 

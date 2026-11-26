@@ -10,6 +10,7 @@
 package dev.zio.client.modules.combat;
 
 
+import net.minecraft.network.protocol.Packet;
 import dev.zio.client.utils.math.MathConstants;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
@@ -166,7 +167,7 @@ public class CriticalsModule extends Module {
 
    @EventHandler
    private void onConnectionSendPacketEvent(PacketEvent.Send event) {
-      if (event.getPacket() instanceof ServerboundInteractPacket packet) {
+      if (event.getPacket() instanceof Packet<?> packet && InteractPacketUtils.isEntityPacket(packet)) {
          if (this.shouldApplyCritical(packet)) {
             Entity target = InteractPacketUtils.getEntity(packet);
             if (target == null) {
@@ -277,7 +278,7 @@ public class CriticalsModule extends Module {
       }
    }
 
-   private boolean shouldApplyCritical(ServerboundInteractPacket packet) {
+   private boolean shouldApplyCritical(Packet<?> packet) {
       if (InteractPacketUtils.getAction(packet)
          == InteractPacketUtils.Action.ATTACK) {
          if (this.canPerformCritical()) {

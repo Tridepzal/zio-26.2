@@ -9,27 +9,18 @@
 
 package dev.zio.client.render;
 
+import dev.zio.client.render.compat.FeatureRendering;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.zio.client.ClientAccess;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+import dev.zio.client.render.compat.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.SubmitNodeStorage;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 public final class NameTagItemRenderer {
    private static final SubmitNodeStorage submitNodes = new SubmitNodeStorage();
    private static final NameTagBufferSource buffers = new NameTagBufferSource();
-   private static final FeatureRenderDispatcher featureDispatcher = new FeatureRenderDispatcher(
-      submitNodes,
-      ClientAccess.zioMinecraft.getBlockRenderer(),
-      buffers,
-      ClientAccess.zioMinecraft.getAtlasManager(),
-      NoOpOutlineBufferSource.INSTANCE,
-      DiscardingBufferSource.INSTANCE,
-      ClientAccess.zioMinecraft.font
-   );
 
    private NameTagItemRenderer() {
    }
@@ -39,9 +30,8 @@ public final class NameTagItemRenderer {
    }
 
    public static void flush() {
-      featureDispatcher.renderAllFeatures();
+      FeatureRendering.renderInto(submitNodes, buffers);
       buffers.endBatch();
-      submitNodes.endFrame();
    }
 
    private static final class NameTagBufferSource extends BufferSource {
@@ -53,7 +43,7 @@ public final class NameTagItemRenderer {
       public VertexConsumer getBuffer(RenderType renderType) {
          RenderType itemType = ClientRenderTypes.nameTagItem(renderType);
          if (ClientRenderPipelines.isGlint(itemType.state.pipeline)) {
-            this.fixedBuffers.computeIfAbsent(itemType, type -> new ByteBufferBuilder(type.bufferSize()));
+            this.fixedBuffers.computeIfAbsent(itemType, type -> new ByteBufferBuilder(RenderType.SMALL_BUFFER_SIZE));
          }
          return super.getBuffer(itemType);
       }

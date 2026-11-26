@@ -1,6 +1,6 @@
 # Open Zio
 
-An optimized recreation of Mio 2.4.4 for Minecraft 1.21.11.
+An optimized recreation of Mio 2.4.4 for Minecraft 26.2.
 ![zio](https://raw.githubusercontent.com/minecraftlover74/open-zio/refs/heads/main/zio.png)
 
 [![YOUTUBE](https://img.youtube.com/vi/2k92c_UstgY/0.jpg)](https://www.youtube.com/watch?v=2k92c_UstgY)
@@ -20,11 +20,11 @@ Never miss our projects again: https://discord.com/invite/W2cEqSf8eK
 
 # Download
 
-[Latest successful build of Open Zio](https://git.spectrum.best/SpectrumDevs/open-zio/-/jobs/artifacts/main/raw/dist/zio.jar?job=build-client) for Minecraft 1.21.11.
+[Latest successful build of Open Zio](https://git.spectrum.best/SpectrumDevs/open-zio/-/jobs/artifacts/main/raw/dist/zio.jar?job=build-client) for Minecraft 26.2.
 
 # Building
 
-Run Gradle with JDK 25 and have JDK 21 installed for the client toolchain.
+Run Gradle with JDK 25 (Minecraft 26.2 requires Java 25).
 
 ```
 ./gradlew build

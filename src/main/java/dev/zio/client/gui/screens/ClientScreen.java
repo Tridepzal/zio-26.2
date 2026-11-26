@@ -34,7 +34,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -175,7 +175,7 @@ public class ClientScreen extends Screen implements ClientAccess {
          }
 
          if (this.parentScreen != null) {
-            ClientAccess.zioMinecraft.setScreen(
+            ClientAccess.zioMinecraft.gui.setScreen(
                this.parentScreen
             );
          } else {
@@ -289,7 +289,7 @@ public class ClientScreen extends Screen implements ClientAccess {
    }
 
    public void renderContents(
-      GuiGraphics graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+      GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
    ) {
    }
 
@@ -370,11 +370,11 @@ public class ClientScreen extends Screen implements ClientAccess {
    }
 
    @Override
-   public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
    }
 
    @Override
-   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       PoseStack poseStack = GuiProjectionUtils.toPoseStack(graphics);
       this.hoverMouseX
          .setTarget(mouseX);
@@ -573,7 +573,7 @@ public class ClientScreen extends Screen implements ClientAccess {
    }
 
    public void open() {
-      if (ClientAccess.zioMinecraft.screen instanceof ClientScreen previousScreen) {
+      if (ClientAccess.zioMinecraft.gui.screen() instanceof ClientScreen previousScreen) {
          this.setParentScreen(
             previousScreen.parentScreen
          );
@@ -581,11 +581,11 @@ public class ClientScreen extends Screen implements ClientAccess {
          this.skipOpeningTransition = true;
       } else {
          this.setParentScreen(
-            ClientAccess.zioMinecraft.screen
+            ClientAccess.zioMinecraft.gui.screen()
          );
       }
 
-      ClientAccess.zioMinecraft.setScreen(this);
+      ClientAccess.zioMinecraft.gui.setScreen(this);
    }
 
    public void closeWithTransition() {

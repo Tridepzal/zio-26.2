@@ -9,13 +9,12 @@
 
 package dev.zio.mixin;
 
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
-import net.minecraft.client.renderer.OutlineBufferSource;
+import net.minecraft.client.gui.Gui;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(OutlineBufferSource.class)
-public interface OutlineBufferSourceAccessor {
-   @Accessor("outlineBufferSource")
-   BufferSource getParent();
+@Mixin(Gui.class)
+public interface GuiAccessor {
+   @Accessor("clientLevelTeardownInProgress")
+   boolean zio$isDisconnecting();
 }

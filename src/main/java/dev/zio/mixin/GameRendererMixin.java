@@ -9,6 +9,11 @@
 
 package dev.zio.mixin;
 
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.GameRenderState;
+import dev.zio.client.render.compat.ZioGuiLayer;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
@@ -39,7 +44,7 @@ import dev.zio.client.modules.render.ViewModelModule;
 import dev.zio.client.modules.render.ZoomModule;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Overlay;
@@ -48,7 +53,6 @@ import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.fog.FogRenderer.FogMode;
 import net.minecraft.util.Mth;
@@ -78,7 +82,7 @@ public abstract class GameRendererMixin {
    private static NoBobModule noBob = ClientContext.getModule(NoBobModule.class);
    private static HUDModule hud = ClientContext.getModule(HUDModule.class);
    @Unique
-   private GuiGraphics hudGraphics;
+   private GuiGraphicsExtractor hudGraphics;
    @Final
    @Shadow
    private Minecraft minecraft;
@@ -87,11 +91,11 @@ public abstract class GameRendererMixin {
    public GuiRenderer guiRenderer;
    @Shadow
    @Final
-   public FogRenderer fogRenderer;
-   private boolean pickingFromFreecam = false;
-
+   private GameRenderState gameRenderState;
    @Shadow
-   public abstract void pick(float partialTick);
+   @Final
+   public FogRenderer fogRenderer;
+
 
    @ModifyExpressionValue(method = "bobView", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;sin(D)F"))
    private float invertViewBobSine(float originalSine) {
@@ -103,16 +107,9 @@ public abstract class GameRendererMixin {
       return RenderUtils.isInverseViewBobbing() ? -originalMagnitude : originalMagnitude;
    }
 
-   @Inject(method = "<init>", at = @At("RETURN"))
-   public void initializeShaderRegistry(
-      Minecraft client, ItemInHandRenderer handRenderer, RenderBuffers renderBuffers, BlockRenderDispatcher blockRenderer, CallbackInfo callback
-   ) {
-      ClientContext.shaderRegistry = new ShaderRegistry();
-   }
-
    @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
    private void suppressHurtCamera(
-      PoseStack poses, float partialTick, CallbackInfo callback
+      CameraRenderState cameraState, PoseStack poses, CallbackInfo callback
    ) {
       if (noRenderModule.isToggled() && noRenderModule.hurtCamSetting.getValue()) {
          callback.cancel();
@@ -140,17 +137,20 @@ public abstract class GameRendererMixin {
    private void captureWorldProjectionMatrix(
       DeltaTracker deltaTracker,
       CallbackInfo callback,
-      @Local(ordinal = 0) Matrix4f projectionMatrix,
-      @Local(ordinal = 1) Matrix4f unusedSecondMatrix,
-      @Local(ordinal = 1) float unusedRenderFloat,
-      @Local PoseStack poses
+      @Local(ordinal = 0) Matrix4f projectionMatrix
    ) {
       RenderUtils.WORLD_PROJECTION_MATRIX.set(projectionMatrix);
    }
 
-   @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(FZLorg/joml/Matrix4f;)V"))
+   @WrapWithCondition(
+      method = "renderLevel",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;FLorg/joml/Matrix4fc;)V"
+      )
+   )
    private boolean shouldRenderHands(
-      GameRenderer renderer, float partialTick, boolean ignoredHandFlag, Matrix4f projectionMatrix
+      GameRenderer renderer, CameraRenderState cameraState, float partialTick, Matrix4fc modelViewMatrix
    ) {
       return !shader.isToggled() || !shader.handsSetting.getValue();
    }
@@ -172,51 +172,39 @@ public abstract class GameRendererMixin {
       return false;
    }
 
-   @ModifyReturnValue(method = "getFov", at = @At(value = "RETURN", ordinal = 1))
-   private float applyZoomAndViewModelFov(
-      float originalFov, @Local(argsOnly = true) boolean useFovSetting
-   ) {
-      if (useFovSetting) {
-         return originalFov;
-      }
-
-      float zoomScale = 1.0F - zoom.getZoomBlend();
-      return viewmodel.isToggled() && viewmodel.viewModelFovSetting.getValue()
-         ? (viewmodel.fovAmountSetting.getValue()).intValue() * zoomScale
-         : originalFov * zoomScale;
-   }
-
    @Inject(method = "renderItemInHand", at = @At("HEAD"), cancellable = true)
    private void prepareHandRendering(
-      float partialTick, boolean ignoredHandFlag, Matrix4f projectionMatrix, CallbackInfo callback, @Share("backupMatrix") LocalRef backupMatrix
+      CameraRenderState cameraState, float partialTick, Matrix4fc modelViewMatrix, CallbackInfo callback
    ) {
-      backupMatrix.set(new Matrix4f(projectionMatrix));
       RenderUtils.setRenderColor(
          1.0F,
          1.0F,
          1.0F,
          noRenderModule.getHandOpacity()
       );
-      if (viewmodel.isToggled() && viewmodel.lighterSetting.getValue()) {
-         float handYaw = -95.0F;
-         float handPitch = 45.0F;
-         Quaternionf handRotation = new Quaternionf().rotationYXZ((float)Math.toRadians(180.0F - handYaw), (float)Math.toRadians(-handPitch), 0.0F).conjugate();
-         projectionMatrix.set(new Matrix4f().rotation(handRotation));
-      }
-
       if (freecam.shouldHideHands()) {
          callback.cancel();
       }
    }
 
+   // The model-view matrix is now an immutable argument, so the "lighter" hand rotation replaces it.
+   @ModifyVariable(method = "renderItemInHand", at = @At("HEAD"), argsOnly = true)
+   private Matrix4fc applyLighterHandRotation(Matrix4fc modelViewMatrix) {
+      if (viewmodel.isToggled() && viewmodel.lighterSetting.getValue()) {
+         float handYaw = -95.0F;
+         float handPitch = 45.0F;
+         Quaternionf handRotation = new Quaternionf().rotationYXZ((float)Math.toRadians(180.0F - handYaw), (float)Math.toRadians(-handPitch), 0.0F).conjugate();
+         return new Matrix4f().rotation(handRotation);
+      }
+
+      return modelViewMatrix;
+   }
+
    @Inject(method = "renderItemInHand", at = @At("RETURN"))
    private void restoreHandRendering(
-      float partialTick, boolean ignoredHandFlag, Matrix4f projectionMatrix, CallbackInfo callback, @Share("backupMatrix") LocalRef backupMatrix
+      CameraRenderState cameraState, float partialTick, Matrix4fc modelViewMatrix, CallbackInfo callback
    ) {
       RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
-      if (viewmodel.isToggled() && viewmodel.lighterSetting.getValue()) {
-         projectionMatrix.set((Matrix4fc)backupMatrix.get());
-      }
    }
 
    @ModifyExpressionValue(method = "renderItemInHand", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;getPackedLightCoords(Lnet/minecraft/world/entity/Entity;F)I"))
@@ -226,128 +214,26 @@ public abstract class GameRendererMixin {
          : originalLight;
    }
 
-   @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderScreenEffect(ZFLnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
+   @WrapWithCondition(
+      method = "renderLevel",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submit(ZZFLnet/minecraft/client/renderer/SubmitNodeCollector;Z)V")
+   )
    private boolean shouldRenderScreenEffects(
-      ScreenEffectRenderer renderer, boolean ignoredEffectFlag, float partialTick, SubmitNodeCollector collector
+      ScreenEffectRenderer renderer, boolean firstPerson, boolean sleeping, float partialTick, SubmitNodeCollector collector, boolean hideGui
    ) {
       return !ClientContext.shaderRegistry.renderingIntoTarget;
    }
 
-   @Inject(method = "pick", at = @At("HEAD"), cancellable = true)
-   private void applyCameraPicking(float partialTick, CallbackInfo callback) {
-      if (freecam.isToggled()
-         && this.minecraft.getCameraEntity() != null
-         && !this.pickingFromFreecam) {
-         callback.cancel();
-         Entity cameraEntity = this.minecraft.getCameraEntity();
-         double savedX = cameraEntity.getX();
-         double savedY = cameraEntity.getY();
-         double savedZ = cameraEntity.getZ();
-         double savedPreviousX = cameraEntity.xo;
-         double savedPreviousY = cameraEntity.yo;
-         double savedPreviousZ = cameraEntity.zo;
-         float savedYaw = cameraEntity.getYRot();
-         float savedPitch = cameraEntity.getXRot();
-         float savedPreviousYaw = cameraEntity.yRotO;
-         float savedPreviousPitch = cameraEntity.xRotO;
-         cameraEntity.xo = freecam.previousCameraPosition.x;
-         cameraEntity.yo = freecam.previousCameraPosition.y
-            - cameraEntity.getEyeHeight(cameraEntity.getPose());
-         cameraEntity.zo = freecam.previousCameraPosition.z;
-         cameraEntity.setYRot(freecam.cameraYaw);
-         cameraEntity.setYHeadRot(freecam.cameraYaw);
-         cameraEntity.setXRot(freecam.cameraPitch);
-         cameraEntity.yRotO = freecam.previousCameraYaw;
-         cameraEntity.xRotO = freecam.previousCameraPitch;
-         this.pickingFromFreecam = true;
-         LockUtils.runWithSharedLock(
-            () -> {
-               Vec3Utils.setComponents(
-                  cameraEntity.position(),
-                  freecam.cameraPosition.x,
-                  freecam.cameraPosition.y
-                     - cameraEntity.getEyeHeight(cameraEntity.getPose()),
-                  freecam.cameraPosition.z
-               );
-               this.pick(partialTick);
-               Vec3Utils.setComponents(
-                  cameraEntity.position(), savedX, savedY, savedZ
-               );
-            });
-         this.pickingFromFreecam = false;
-         cameraEntity.xo = savedPreviousX;
-         cameraEntity.yo = savedPreviousY;
-         cameraEntity.zo = savedPreviousZ;
-         cameraEntity.setYRot(savedYaw);
-         cameraEntity.setXRot(savedPitch);
-         cameraEntity.yRotO = savedPreviousYaw;
-         cameraEntity.xRotO = savedPreviousPitch;
-      }
-
-      if (freelook.isToggled() && !freecam.isToggled()) {
-         callback.cancel();
-      }
-   }
-
-   @Inject(
-      method = "render",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;renderWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", shift = Shift.BEFORE)
-   )
-   private void beforeScreenRendering(
-      DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback, @Local GuiGraphics graphics
-   ) {
-      NameProtectModule.replacementBypassed = true;
-      boolean manageProjection;
-      if (this.minecraft.screen instanceof ClientScreen clientScreen) {
-         if (clientScreen.hasMenuParent()) {
-            clientScreen.getParentScreen()
-               .renderWithTooltipAndSubtitles(
-                  graphics,
-                  -99,
-                  -99,
-                  RenderUtils.getPartialTick()
-               );
-         }
-         manageProjection = false;
-      } else if (this.minecraft.screen != null) {
-         manageProjection = true;
-      } else {
-         return;
-      }
-      this.guiRenderer.render(this.fogRenderer.getBuffer(FogMode.NONE));
-      this.guiRenderer.incrementFrameNumber();
-      RenderUtils.clearDepth(this.minecraft.getMainRenderTarget());
-      if (!manageProjection) {
-         GuiProjectionUtils.beginGuiProjection();
-      }
-      this.renderClientHud(graphics, manageProjection);
-   }
-
-   @Inject(
-      method = "render",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;renderWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", shift = Shift.AFTER)
-   )
-   private void afterScreenRendering(
-      DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback
-   ) {
-      NameProtectModule.replacementBypassed = false;
-      if (this.minecraft.screen instanceof ClientScreen) {
-         GuiProjectionUtils.restoreProjection();
-      }
-   }
-
-   @ModifyExpressionValue(
-      method = "render",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getOverlay()Lnet/minecraft/client/gui/screens/Overlay;", ordinal = 0)
-   )
-   private Overlay captureHudGraphics(
-      Overlay overlay, @Local GuiGraphics graphics
-   ) {
+   // 26.1+: screens and the HUD are extracted earlier in the frame and drawn by GuiRenderer#render.
+   // Zio's HUD and screens draw immediately, so they run here, around the vanilla GUI draw.
+   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V"))
+   private void beforeGuiRender(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo callback) {
+      GuiGraphicsExtractor graphics = this.createVanillaGuiGraphics();
       this.hudGraphics = graphics;
-      PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
       if (ClientAccess.zioMinecraft.level != null
-         && !ClientAccess.zioMinecraft.options.hideGui
+         && !ClientAccess.zioMinecraft.gui.hud.isHidden()
          && !ClientAccess.zioMinecraft.debugEntries.isOverlayVisible()) {
+         PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
          GuiProjectionUtils.beginGuiProjection();
          HudRenderEvent.Before event = HudRenderEvent.Before.create(
             poses, graphics, RenderUtils.getPartialTick()
@@ -356,19 +242,46 @@ public abstract class GameRendererMixin {
          GuiDrawUtils.flush();
          GuiProjectionUtils.restoreProjection();
       }
-      return overlay;
+
+      Screen screen = this.minecraft.gui.screen();
+      if (screen != null && !(screen instanceof ClientScreen)) {
+         // Vanilla screens: Zio's HUD goes below the screen (and therefore below the vanilla GUI).
+         this.renderClientHud(graphics, true);
+      }
    }
 
-   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;incrementFrameNumber()V", shift = Shift.AFTER))
-   private void renderHudWithoutScreen(
-      DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback
-   ) {
-      if (this.minecraft.screen == null) {
-         RenderUtils.clearDepth(this.minecraft.getMainRenderTarget());
-         this.renderClientHud(
-            this.hudGraphics, true
-         );
+   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V", shift = Shift.AFTER))
+   private void afterGuiRender(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo callback) {
+      Screen screen = this.minecraft.gui.screen();
+      if (screen != null && !(screen instanceof ClientScreen)) {
+         return;
       }
+
+      RenderUtils.clearDepth(this.minecraft.gameRenderer.mainRenderTarget());
+      GuiGraphicsExtractor graphics = ZioGuiLayer.begin();
+      this.hudGraphics = graphics;
+      if (screen instanceof ClientScreen clientScreen) {
+         GuiProjectionUtils.beginGuiProjection();
+         this.renderClientHud(graphics, false);
+         NameProtectModule.replacementBypassed = true;
+         int mouseX = (int)this.minecraft.mouseHandler.getScaledXPos(this.minecraft.getWindow());
+         int mouseY = (int)this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow());
+         clientScreen.extractRenderStateWithTooltipAndSubtitles(graphics, mouseX, mouseY, deltaTracker.getGameTimeDeltaTicks());
+         NameProtectModule.replacementBypassed = false;
+         GuiDrawUtils.flush();
+         GuiProjectionUtils.restoreProjection();
+      } else {
+         this.renderClientHud(graphics, true);
+      }
+
+      ZioGuiLayer.render();
+   }
+
+   @Unique
+   private GuiGraphicsExtractor createVanillaGuiGraphics() {
+      int mouseX = (int)this.minecraft.mouseHandler.getScaledXPos(this.minecraft.getWindow());
+      int mouseY = (int)this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow());
+      return new GuiGraphicsExtractor(this.minecraft, this.gameRenderState.guiRenderState, mouseX, mouseY);
    }
 
    @Inject(method = "render", at = @At("HEAD"))
@@ -376,7 +289,7 @@ public abstract class GameRendererMixin {
       DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback
    ) {
       hud.updateChatInputHeight(
-         ClientAccess.zioMinecraft.screen instanceof ChatScreen
+         ClientAccess.zioMinecraft.gui.screen() instanceof ChatScreen
             ? 12.0F
             : 0.0F
       );
@@ -384,7 +297,7 @@ public abstract class GameRendererMixin {
    }
 
    @Unique
-   public void renderClientHud(GuiGraphics graphics, boolean manageProjection) {
+   public void renderClientHud(GuiGraphicsExtractor graphics, boolean manageProjection) {
       if (ClientAccess.zioMinecraft.level == null) {
          return;
       }
@@ -398,7 +311,7 @@ public abstract class GameRendererMixin {
       }
 
       PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
-      if (!ClientAccess.zioMinecraft.options.hideGui
+      if (!ClientAccess.zioMinecraft.gui.hud.isHidden()
          && !ClientAccess.zioMinecraft.debugEntries.isOverlayVisible()) {
          HudRenderEvent hudEvent = HudRenderEvent.create(
             poses, graphics, RenderUtils.getPartialTick()

@@ -9,6 +9,10 @@
 
 package dev.zio.mixin;
 
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.model.Model;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.zio.client.modules.render.AnimationsModule;
@@ -23,7 +27,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EndCrystalRenderer;
 import net.minecraft.client.renderer.entity.state.EndCrystalRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
@@ -71,19 +75,36 @@ public class EndCrystalRendererMixin {
       }
    }
 
-   @ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/EndCrystalRenderer;RENDER_TYPE:Lnet/minecraft/client/renderer/rendertype/RenderType;"))
-   private RenderType selectCrystalRenderType(RenderType originalType) {
-      return chamsModule.isToggled()
-            && chamsModule.shouldRenderEntityInRange(
-               renderedCrystal
-            )
-            && chamsModule.xQZSetting.getValue()
-            && !ClientContext.shaderRegistry.renderingIntoTarget
-         ? ClientRenderTypes.armorCutoutNoCull(END_CRYSTAL_LOCATION)
-         : originalType;
+   // 26.2 passes the texture to submitModel instead of a RENDER_TYPE field, so the call is wrapped.
+   @WrapOperation(
+      method = "submit(Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/resources/Identifier;IIILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"
+      )
+   )
+   private void selectCrystalRenderType(
+      SubmitNodeCollector collector,
+      Model model,
+      Object state,
+      PoseStack poseStack,
+      Identifier texture,
+      int lightCoords,
+      int overlayCoords,
+      int outlineColor,
+      ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+      Operation<Void> original
+   ) {
+      if (chamsModule.isToggled()
+         && chamsModule.shouldRenderEntityInRange(renderedCrystal)
+         && chamsModule.xQZSetting.getValue()
+         && !ClientContext.shaderRegistry.renderingIntoTarget) {
+         collector.submitModel(model, state, poseStack, ClientRenderTypes.armorCutoutNoCull(END_CRYSTAL_LOCATION), lightCoords, overlayCoords, outlineColor, crumblingOverlay);
+      } else {
+         original.call(collector, model, state, poseStack, texture, lightCoords, overlayCoords, outlineColor, crumblingOverlay);
+      }
    }
-
-   @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At("HEAD"), cancellable = true)
    private void onCrystalRenderSubmit(
       EndCrystalRenderState renderState, PoseStack poses, SubmitNodeCollector collector, CameraRenderState cameraState, CallbackInfo callback
    ) {

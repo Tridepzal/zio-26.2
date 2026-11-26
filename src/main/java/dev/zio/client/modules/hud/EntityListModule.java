@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.hud;
 
+import net.minecraft.world.entity.EntityTypes;
 import java.util.Set;
 
 import dev.zio.client.ClientAccess;
@@ -208,7 +209,7 @@ public class EntityListModule extends HudWidgetModule {
    public EntityListModule() {
       super("EntityList", new String[0]);
 
-      this.entitiesSetting = this.add(new RegistrySetSetting<>("Entities", BuiltInRegistries.ENTITY_TYPE, EntityType.PLAYER));
+      this.entitiesSetting = this.add(new RegistrySetSetting<>("Entities", BuiltInRegistries.ENTITY_TYPE, EntityTypes.PLAYER));
 
       this.itemsSetting = this.add(new RegistrySetSetting<>("Items", BuiltInRegistries.ITEM, Items.OBSIDIAN));
 
@@ -229,7 +230,7 @@ public class EntityListModule extends HudWidgetModule {
       Predicate<Object> itemSelectionVisible = ignoredValue -> {
          Setting<ListFilterMode> visibilitySelectionOption = this.selectionSetting;
          ListFilterMode visibilitySelection = visibilitySelectionOption.getValue();
-         EntityType visibilityItemType = EntityType.ITEM;
+         EntityType visibilityItemType = EntityTypes.ITEM;
          Setting<Set<EntityType<?>>> visibilityEntityTypesOption = this.entitiesSetting;
          Collection<?> visibleEntityTypes = (Collection<?>)visibilityEntityTypesOption.getValue();
          return ListFilterMode.matches(visibilitySelection, visibilityItemType, visibleEntityTypes);

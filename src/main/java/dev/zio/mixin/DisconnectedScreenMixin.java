@@ -13,7 +13,7 @@ import dev.zio.client.modules.misc.AutoReconnectModule;
 import dev.zio.client.ClientContext;
 import dev.zio.client.modules.client.UIModule;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Button.Builder;
 import net.minecraft.client.gui.components.EditBox;
@@ -147,7 +147,7 @@ public class DisconnectedScreenMixin extends Screen {
    }
 
    @Override
-   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       String reasonText = this.details.reason().getString();
       if (reasonText.contains("Zio") && reasonText.contains("[AutoLog]")) {
          this.autoReconnectButton
@@ -159,7 +159,7 @@ public class DisconnectedScreenMixin extends Screen {
          this.autoReconnectButton
             .setMessage(this.getAutoReconnectButtonMessage());
          this.autoReconnectButton.setFocused(false);
-         super.render(graphics, mouseX, mouseY, partialTick);
+         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
       }
    }
 

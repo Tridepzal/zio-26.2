@@ -9,6 +9,8 @@
 
 package dev.zio.client.utils.chat;
 
+import net.minecraft.client.multiplayer.chat.GuiMessageSource;
+import dev.zio.mixin.ChatComponentInvoker;
 import dev.zio.client.render.ColorUtils;
 import dev.zio.client.render.DynamicColorStyle;
 
@@ -27,7 +29,7 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.ClickEvent.SuggestCommand;
@@ -146,8 +148,8 @@ public final class ChatUtils implements ClientAccess {
    public static void printChat(Component message, MessageSignature signature) {
       ClientAccess.zioMinecraft.execute(() -> {
          try {
-            ClientAccess.zioMinecraft.gui.getChat().addMessage(
-               Component.empty().append(createPrefix()).append(" ").append(message), signature, MESSAGE_TAG);
+            ((ChatComponentInvoker)ClientAccess.zioMinecraft.gui.hud.getChat()).zio$addMessage(
+               Component.empty().append(createPrefix()).append(" ").append(message), signature, GuiMessageSource.SYSTEM_CLIENT, MESSAGE_TAG);
          } catch (RuntimeException failure) {
             LOGGER.warn("Could not display chat message", failure);
          }

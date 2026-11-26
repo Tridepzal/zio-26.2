@@ -26,7 +26,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 public class EnchantmentListComponent extends AbstractItemListComponent<EnchantmentListEntry> {
-   static final ItemStack ENCHANTED_BOOK_ICON;
+   private static ItemStack enchantedBookIcon;
 
    public EnchantmentListComponent(Panel panel, Predicate<EnchantmentListEntry> filter) {
       super(
@@ -72,14 +72,13 @@ public class EnchantmentListComponent extends AbstractItemListComponent<Enchantm
 
    @Override
    public ItemStack getEntryIcon(EnchantmentListEntry unusedEntry) {
-      return ENCHANTED_BOOK_ICON;
-   }
+      // Created lazily: item stacks cannot be built before registries are bound (26.1+).
+      if (enchantedBookIcon == null) {
+         enchantedBookIcon = Items.ENCHANTED_BOOK.getDefaultInstance();
+         enchantedBookIcon.enchant(EnchantmentUtils.getHolder(Enchantments.FORTUNE), 1337);
+      }
 
-   static {
-      ENCHANTED_BOOK_ICON = Items.ENCHANTED_BOOK
-         .getDefaultInstance();
-      ENCHANTED_BOOK_ICON.enchant(
-         EnchantmentUtils.getHolder(Enchantments.FORTUNE),1337);
+      return enchantedBookIcon;
    }
 
 }

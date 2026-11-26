@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.misc;
 
+import net.minecraft.world.entity.EntityTypes;
 import java.util.Set;
 
 import dev.zio.client.ClientAccess;
@@ -118,7 +119,7 @@ public class KillEffectsModule extends Module {
          }
 
          LightningBolt lightning = new LightningBolt(
-            EntityType.LIGHTNING_BOLT, ClientAccess.zioMinecraft.level
+            EntityTypes.LIGHTNING_BOLT, ClientAccess.zioMinecraft.level
          );
          lightning.setPos(position);
          lightning.snapTo(position);

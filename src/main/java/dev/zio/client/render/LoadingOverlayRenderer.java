@@ -10,7 +10,7 @@
 package dev.zio.client.render;
 
 import java.awt.Color;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -26,7 +26,7 @@ public class LoadingOverlayRenderer {
    }
 
    public static void render(
-      GuiGraphics graphics, float opacity, float backgroundOpacity
+      GuiGraphicsExtractor graphics, float opacity, float backgroundOpacity
    ) {
       render(
          graphics,
@@ -37,7 +37,7 @@ public class LoadingOverlayRenderer {
    }
 
    public static void render(
-      GuiGraphics graphics, float opacity, float backgroundOpacity, float logoScale
+      GuiGraphicsExtractor graphics, float opacity, float backgroundOpacity, float logoScale
    ) {
       opacity = Mth.clamp(
          opacity,

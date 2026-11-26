@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(FramerateLimitTracker.class)
 public class FramerateLimitTrackerMixin {
-   @ModifyExpressionValue(method = "getThrottleReason", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;screen:Lnet/minecraft/client/gui/screens/Screen;"))
+   @ModifyExpressionValue(method = "getThrottleReason", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;screen()Lnet/minecraft/client/gui/screens/Screen;"))
    private Screen zio$ignoreClientScreenForThrottle(Screen screen) {
       return screen instanceof ClientScreen ? null : screen;
    }

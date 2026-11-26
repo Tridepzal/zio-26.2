@@ -23,7 +23,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SkyRenderer;
-import net.minecraft.client.renderer.state.SkyRenderState;
+import net.minecraft.client.renderer.state.level.SkyRenderState;
 import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.level.dimension.DimensionType.Skybox;
 import org.joml.Vector4f;
@@ -114,7 +114,7 @@ public class SkyRendererMixin {
       method = "renderStars",
       at = @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/renderer/DynamicUniforms;writeTransform(Lorg/joml/Matrix4fc;Lorg/joml/Vector4fc;Lorg/joml/Vector3fc;Lorg/joml/Matrix4fc;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;"
+         target = "Lnet/minecraft/client/renderer/DynamicUniforms;writeTransform(Lorg/joml/Matrix4f;Lorg/joml/Vector4f;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;"
       )
    )
    public void overrideStarTint(Args arguments) {
@@ -128,7 +128,7 @@ public class SkyRendererMixin {
 
    @Unique
    private void renderStarsToBloomMask(float brightness, PoseStack poses) {
-      RenderTarget previousTarget = Minecraft.getInstance().getMainRenderTarget();
+      RenderTarget previousTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
       RenderUtils.clearColor(
          MaskShaderRenderer.MASK_TARGET,
          skyboxModule.starsColorSetting.getValue()

@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class TooltipComponentCapture implements ClientAccess {
    private static boolean captureEnabled;
@@ -26,7 +26,7 @@ public final class TooltipComponentCapture implements ClientAccess {
    }
 
    public static List captureComponents(
-      GuiGraphics graphics, List text, Optional tooltipComponent
+      GuiGraphicsExtractor graphics, List text, Optional tooltipComponent
    ) {
       captureEnabled = true;
       Font font = ClientAccess.zioMinecraft.font;

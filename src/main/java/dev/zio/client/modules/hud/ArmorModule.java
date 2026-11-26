@@ -34,7 +34,7 @@ import dev.zio.client.settings.options.ColorsSchemeChoice;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -126,9 +126,9 @@ public class ArmorModule extends HudWidgetModule {
       }
       HUDModule hudForEnabledCheck = hudModule;
       if (hudForEnabledCheck.isToggled() || this.isInHudEditor()) {
-         GuiGraphics graphicsForWidth = event.getGuiGraphics();
+         GuiGraphicsExtractor graphicsForWidth = event.getGuiGraphics();
          int screenWidth = graphicsForWidth.guiWidth();
-         GuiGraphics graphicsForHeight = event.getGuiGraphics();
+         GuiGraphicsExtractor graphicsForHeight = event.getGuiGraphics();
          int screenHeight = graphicsForHeight.guiHeight();
 
          int xOffset = 15;

@@ -9,6 +9,7 @@
 
 package dev.zio.client.utils.inventory;
 
+import dev.zio.client.render.compat.SharedBuffers;
 import dev.zio.client.utils.KeyUtils;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
@@ -18,11 +19,10 @@ import dev.zio.client.modules.render.TooltipsModule;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.MapRenderer;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
-import net.minecraft.client.renderer.RenderBuffers;
+import dev.zio.client.render.compat.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponentType;
@@ -51,7 +51,7 @@ public record ContainerTooltipComponent(List<ItemStack> items)
    }
 
    @Override
-   public void renderImage(Font font, int x, int y, int tooltipWidth, int tooltipHeight, GuiGraphics graphics) {
+   public void extractImage(Font font, int x, int y, int tooltipWidth, int tooltipHeight, GuiGraphicsExtractor graphics) {
       int column = 0;
       int row = 0;
       int mouseX = AbstractContainerScreenRenderTooltipEvent.mouseX;
@@ -81,12 +81,12 @@ public record ContainerTooltipComponent(List<ItemStack> items)
             if (!KeyUtils.isPhysicalKeyDown(342)) {
                int mapDecorationX = itemX + 1;
                int mapDecorationY = itemY + 1;
-               graphics.renderItemDecorations(font, item, mapDecorationX, mapDecorationY);
+               graphics.itemDecorations(font, item, mapDecorationX, mapDecorationY);
             }
          } else {
             int renderX = itemX + 1;
             int renderY = itemY + 1;
-            graphics.renderItem(item, renderX, renderY);
+            graphics.item(item, renderX, renderY);
             int decorationX = itemX + 1;
             int decorationY = itemY + 1;
             String countLabel;
@@ -98,7 +98,7 @@ public record ContainerTooltipComponent(List<ItemStack> items)
                countLabel = null;
             }
 
-            graphics.renderItemDecorations(font, item, decorationX, decorationY, countLabel);
+            graphics.itemDecorations(font, item, decorationX, decorationY, countLabel);
          }
 
          column++;
@@ -118,15 +118,14 @@ public record ContainerTooltipComponent(List<ItemStack> items)
    }
 
    public static void renderMapOverlay(
-      GuiGraphics graphics, MapItemSavedData data, int id, float x, float y
+      GuiGraphicsExtractor graphics, MapItemSavedData data, int id, float x, float y
    ) {
       if (data == null) {
          return;
       }
 
       Matrix3x2fStack poses = graphics.pose();
-      RenderBuffers renderBuffers = ClientAccess.zioMinecraft.renderBuffers();
-      BufferSource buffers = renderBuffers.bufferSource();
+      BufferSource buffers = SharedBuffers.bufferSource();
       poses.pushMatrix();
       poses.translate(x, y);
       float scaleX = 0.125F;
@@ -138,7 +137,7 @@ public record ContainerTooltipComponent(List<ItemStack> items)
       MapRenderState extractState = sharedMapRenderState;
       mapRenderer.extractRenderState(mapId, data, extractState);
       MapRenderState submitState = sharedMapRenderState;
-      graphics.submitMapRenderState(submitState);
+      graphics.map(submitState);
       buffers.endBatch();
       poses.popMatrix();
    }

@@ -9,6 +9,8 @@
 
 package dev.zio.client.modules.render;
 
+import dev.zio.client.render.compat.ImmediateDraw;
+import net.minecraft.world.entity.EntityTypes;
 import java.util.Set;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -57,10 +59,10 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
-import com.mojang.blaze3d.vertex.Tesselator;
+import dev.zio.client.render.compat.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import com.mojang.blaze3d.PrimitiveTopology;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.awt.Color;
 import java.util.ArrayList;
@@ -75,11 +77,13 @@ import java.util.Map.Entry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -108,6 +112,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 public class ESPModule extends Module {
+   private static final BlockDisplayContext FALLBACK_BLOCK_DISPLAY_CONTEXT = BlockDisplayContext.create();
 
    private static ColorsModule colorsModule = (ColorsModule)ClientContext.getModule(ColorsModule.class);
    protected final Setting<Boolean> entitiesSetting;
@@ -179,7 +184,7 @@ public class ESPModule extends Module {
    private final LootedStorageTracker lootedStorage;
    private Block currentlyRenderingBlock;
    private void refreshBlockEntityCache() {
-      Vec3 cameraPosition = ClientAccess.zioMinecraft.gameRenderer.getMainCamera().position();
+      Vec3 cameraPosition = ClientAccess.zioMinecraft.gameRenderer.mainCamera().position();
       this.visibleBlockEntities.clear();
       Iterator<BlockEntity> blockEntities = ClientContext.worldStateManager.getBlockEntities().iterator();
       while (blockEntities.hasNext()) {
@@ -189,7 +194,7 @@ public class ESPModule extends Module {
             if (RotationManager.isVisible(blockBounds)) {
                ObjectArrayList<BlockEntityRenderEntry> cacheSnapshot = this.visibleBlockEntities;
                BlockEntityRenderEntry sortedEntry = new BlockEntityRenderEntry(
-                  blockEntity, -cameraPosition.distanceToSqr(blockEntity.getBlockPos().getCenter())
+                  blockEntity, -cameraPosition.distanceToSqr(Vec3.atCenterOf(blockEntity.getBlockPos()))
                );
                cacheSnapshot.add(sortedEntry);
             }
@@ -250,7 +255,7 @@ public class ESPModule extends Module {
          Vec3 positionSnapshot = groupBounds.getCenter();
          Vec3 labelPosition = positionSnapshot.add(0.0, 0.5D, 0.0);
          GameRenderer gameRenderer = ClientAccess.zioMinecraft.gameRenderer;
-         positionSnapshot = (gameRenderer.getMainCamera()).position();
+         positionSnapshot = (gameRenderer.mainCamera()).position();
          double scaleAsDouble = (this.scaleSetting.getValue()).floatValue();
          Vec3 cameraForScale = positionSnapshot;
          double labelScale = MathUtils.getDistanceScale(cameraForScale, labelPosition, scaleAsDouble);
@@ -317,7 +322,7 @@ public class ESPModule extends Module {
       PoseStack poses = event.getPoseStack();
       Tesselator tesselator = Tesselator.getInstance();
       VertexFormat lineFormat = DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH;
-      Mode lineMode = Mode.LINES;
+      PrimitiveTopology lineMode = PrimitiveTopology.LINES;
       BufferBuilder lineBuffer = tesselator.begin(lineMode, lineFormat);
       LevelLightEngine levelLightEngine = ClientAccess.zioMinecraft.level.getLightEngine();
       LightLayer blockLightLayer = LightLayer.BLOCK;
@@ -334,11 +339,11 @@ public class ESPModule extends Module {
                ResourceKey<Biome> mushroomFields = Biomes.MUSHROOM_FIELDS;
                boolean mushroomBiome = biome.is(mushroomFields);
                ClientLevel spawnLevel = ClientAccess.zioMinecraft.level;
-               EntityType<?> spawnType = EntityType.ZOMBIE;
+               EntityType<?> spawnType = EntityTypes.ZOMBIE;
                if (state.isValidSpawn(spawnLevel, position, spawnType)
                   && !mushroomBiome) {
-                  Vec3 distanceCameraPosition = (ClientAccess.zioMinecraft.gameRenderer.getMainCamera()).position();
-                  Vec3 blockCenter = position.getCenter();
+                  Vec3 distanceCameraPosition = (ClientAccess.zioMinecraft.gameRenderer.mainCamera()).position();
+                  Vec3 blockCenter = Vec3.atCenterOf(position);
                   double cameraDistance = distanceCameraPosition.distanceTo(blockCenter);
                   double distancePastFadeStart = cameraDistance - 8.0D;
                   double normalizedFadeDistance = distancePastFadeStart / 2.0D;
@@ -367,7 +372,7 @@ public class ESPModule extends Module {
       MeshData lineMesh = lineBuffer.build();
       if (lineMesh != null) {
          RenderType meshRenderType = ClientRenderTypes.worldLinesDepth();
-         meshRenderType.draw(lineMesh);
+         ImmediateDraw.draw(meshRenderType, lineMesh);
       }
    }
 
@@ -397,7 +402,7 @@ public class ESPModule extends Module {
       if (!ListFilterMode.matches(itemSelection, selectedItem, itemListOption.getValue())) {
          return;
       }
-      Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (ClientAccess.zioMinecraft.gameRenderer.mainCamera()).position();
       double itemDistance = (itemEntity.position()).distanceTo(cameraPosition);
       Integer configuredRange = this.rangeSetting.getValue();
       if (itemDistance > configuredRange.intValue()) {
@@ -546,8 +551,8 @@ public class ESPModule extends Module {
       (event.getPoseStack()).pushPose();
 
       this.renderingBlockEntities = true;
-      CameraRenderState cameraRenderState = ClientAccess.zioMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
-      Vec3 cameraPosition = ClientAccess.zioMinecraft.gameRenderer.getMainCamera().position();
+      CameraRenderState cameraRenderState = ClientAccess.zioMinecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
+      Vec3 cameraPosition = ClientAccess.zioMinecraft.gameRenderer.mainCamera().position();
       ColorOutlineBufferSource renderTarget = ShaderRegistry.getBufferSource();
       EntityCullingOverrides.disableCulling();
       if (this.blockRefreshTimer.hasElapsedAndReset(10L)) {
@@ -581,7 +586,7 @@ public class ESPModule extends Module {
             renderTarget.setColorArgb(opaqueColor.hashCode());
             BlockEntityRenderDispatcher extractDispatcherSnapshot = ClientAccess.zioMinecraft.getBlockEntityRenderDispatcher();
             float partialTick = event.getPartialTick();
-            BlockEntityRenderState blockRenderState = extractDispatcherSnapshot.tryExtractRenderState(blockEntity, partialTick, null);
+            BlockEntityRenderState blockRenderState = extractDispatcherSnapshot.tryExtractRenderState(blockEntity, partialTick, null, false);
             if (blockRenderState != null) {
                BlockEntityRenderDispatcher rendererLookupDispatcherSnapshot = ClientAccess.zioMinecraft.getBlockEntityRenderDispatcher();
                if (rendererLookupDispatcherSnapshot.getRenderer(blockRenderState) != null) {
@@ -595,10 +600,12 @@ public class ESPModule extends Module {
             }
             BlockState fallbackState = blockEntity.getBlockState();
             this.currentlyRenderingBlock = fallbackState.getBlock();
-            BlockRenderDispatcher fallbackRenderer = ClientAccess.zioMinecraft.getBlockRenderer();
             BlockState fallbackDrawState = blockEntity.getBlockState();
             PoseStack fallbackPoses = event.getPoseStack();
-            fallbackRenderer.renderSingleBlock(fallbackDrawState, fallbackPoses, renderTarget, 16711935, 0);
+            BlockModelRenderState fallbackModel = new BlockModelRenderState();
+            new BlockModelResolver(ClientAccess.zioMinecraft.getModelManager()).update(fallbackModel, fallbackDrawState, FALLBACK_BLOCK_DISPLAY_CONTEXT);
+            fallbackModel.submit(fallbackPoses, ShaderRegistry.getSubmitNodes(), 16711935, 0, 0);
+            ShaderRegistry.finishFeatureRendering();
             this.currentlyRenderingBlock = null;
          }
          (event.getPoseStack()).popPose();

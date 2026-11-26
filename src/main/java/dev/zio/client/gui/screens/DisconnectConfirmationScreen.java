@@ -29,7 +29,7 @@ public class DisconnectConfirmationScreen extends ConfirmScreen {
       ClientAccess {
       @Override
       public void accept(boolean confirmed) {
-         ClientAccess.zioMinecraft.setScreen(null);
+         ClientAccess.zioMinecraft.gui.setScreen(null);
          if (confirmed) {
             this.confirmationAction.run();
          }

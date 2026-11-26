@@ -9,6 +9,7 @@
 
 package dev.zio.client.render;
 
+import dev.zio.client.render.compat.ImmediateDraw;
 import dev.zio.client.managers.RenderStateManager;
 
 import dev.zio.client.ClientAccess;
@@ -20,9 +21,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.Tesselator;
+import dev.zio.client.render.compat.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import com.mojang.blaze3d.PrimitiveTopology;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.joml.Matrix4fStack;
 import org.lwjgl.glfw.GLFW;
@@ -58,7 +59,7 @@ public class RenderTargetShaderStage implements ClientAccess, ShaderStage {
    protected void drawFullscreenQuad() {
       Tesselator capturedTesselator = Tesselator.getInstance();
       VertexFormat vertexFormat = DefaultVertexFormat.POSITION;
-      Mode quadMode = Mode.QUADS;
+      PrimitiveTopology quadMode = PrimitiveTopology.QUADS;
 
       BufferBuilder vertices = capturedTesselator.begin(quadMode, vertexFormat);
 
@@ -72,7 +73,7 @@ public class RenderTargetShaderStage implements ClientAccess, ShaderStage {
       RenderType renderType = ClientRenderTypes.entityShader();
       MeshData mesh = vertices.buildOrThrow();
 
-      renderType.draw(mesh);
+      ImmediateDraw.draw(renderType, mesh);
    }
 
    public RenderTargetShaderStage(String vertexResource, String fragmentResource, RenderTarget outputTarget) {

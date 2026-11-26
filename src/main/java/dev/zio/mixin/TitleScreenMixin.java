@@ -19,7 +19,7 @@ import dev.zio.client.modules.client.UIModule;
 import dev.zio.client.modules.hud.WatermarkModule;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -40,15 +40,15 @@ public class TitleScreenMixin extends Screen {
       super(title);
    }
 
-   @Inject(method = "render", at = @At("TAIL"))
+   @Inject(method = "extractRenderState", at = @At("TAIL"))
    private void renderTitleWatermark(
-      GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback, @Local(ordinal = 1) float opacity
+      GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback, @Local(ordinal = 1) float opacity
    ) {
       if (!PanicCommand.unloaded) {
          Minecraft client = ClientAccess.zioMinecraft;
          int hudColor = (hudModule.fadeSetting.getValue()).getColor(hudModule, 0.0F).getRGB();
          String versionText = ChatFormatting.WHITE + watermarkModule.getVersionText();
-         graphics.drawString(
+         graphics.text(
             client.font,
             "Zio " + versionText,
             2,

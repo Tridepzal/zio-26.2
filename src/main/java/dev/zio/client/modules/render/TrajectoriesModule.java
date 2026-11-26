@@ -9,10 +9,11 @@
 
 package dev.zio.client.modules.render;
 
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
+import dev.zio.client.render.compat.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.events.ConnectScreenConnectEvent;
@@ -156,7 +157,7 @@ public class TrajectoriesModule extends Module {
       if (paths.isEmpty()) return;
       Color color = this.colorSetting.getValue();
       float lineWidth = this.lineWidthSetting.getValue();
-      BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
+      BufferBuilder buffer = Tesselator.getInstance().begin(PrimitiveTopology.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
       RenderType previousRenderType = MeshDrawContext.getRenderType();
       try {
          for (TrajectoryPath path : paths) path.render(event, buffer, color, lineWidth);

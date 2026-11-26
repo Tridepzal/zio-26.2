@@ -17,7 +17,7 @@ import dev.zio.client.render.TradePanelMode;
 import dev.zio.client.render.TradePanelRequest;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class TradeManagerScreen extends ClientScreen {
    private final TradeListPanel tradeListPanel = new TradeListPanel(this);
@@ -35,7 +35,7 @@ public final class TradeManagerScreen extends ClientScreen {
 
    @Override
    public void renderContents(
-      GuiGraphics graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+      GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
    ) {
       if (this.pendingPanelRequest != null) {
          this.tradeListPanel

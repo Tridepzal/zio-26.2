@@ -92,10 +92,10 @@ public final class UIModule extends Module {
 
    @Override
    public void onEnable() {
-      if (this.isWorldUnavailable() || ClientAccess.zioMinecraft.screen instanceof ClickGuiScreen) {
+      if (this.isWorldUnavailable() || ClientAccess.zioMinecraft.gui.screen() instanceof ClickGuiScreen) {
          return;
       }
-      if (ClientAccess.zioMinecraft.screen instanceof ChatScreen) {
+      if (ClientAccess.zioMinecraft.gui.screen() instanceof ChatScreen) {
          TaskScheduler guiScheduler = ClientContext.taskScheduler;
          Runnable guiOpenTask = () -> {
             ClickGuiScreen deferredScreen = ClientContext.getClickGui();
@@ -120,7 +120,7 @@ public final class UIModule extends Module {
 
    @Override
    public void onDisable() {
-      if (ClientAccess.zioMinecraft.screen instanceof ClickGuiScreen) {
+      if (ClientAccess.zioMinecraft.gui.screen() instanceof ClickGuiScreen) {
          ClientContext.getClickGui()
             .closeWithTransition();
       }
@@ -146,14 +146,14 @@ public final class UIModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTick(LocalPlayerTickEvent event) {
-      if (!(ClientAccess.zioMinecraft.screen instanceof ClientScreen)) {
+      if (!(ClientAccess.zioMinecraft.gui.screen() instanceof ClientScreen)) {
          this.toggle();
       }
    }
 
    @EventHandler
    private static void onCursorTick(MinecraftTickEvent event) {
-      if (!(ClientAccess.zioMinecraft.screen instanceof ClientScreen)) {
+      if (!(ClientAccess.zioMinecraft.gui.screen() instanceof ClientScreen)) {
          CursorType cursor = CursorType.STANDARD;
          cursor.apply();
       }

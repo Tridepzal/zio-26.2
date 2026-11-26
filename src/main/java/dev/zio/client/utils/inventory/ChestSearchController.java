@@ -26,7 +26,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -78,8 +78,8 @@ public class ChestSearchController {
       if (query == null || query.isEmpty() || stack.isEmpty()) return false;
       if (!stack.getItem().getDescriptionId().contains("shulker_box")) return false;
       ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
-      if (contents == null || contents.stream().toList().size() != 27) return false;
-      for (ItemStack containedStack : contents.stream().toList()) {
+      if (contents == null || contents.allItemsCopyStream().toList().size() != 27) return false;
+      for (ItemStack containedStack : contents.allItemsCopyStream().toList()) {
          if (!namesMatch(containedStack, query)) return false;
       }
       return true;
@@ -130,7 +130,7 @@ public class ChestSearchController {
    private static boolean matchesContainerContents(ItemStack stack, String query) {
       ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
       if (contents != null) {
-         for (ItemStack containedStack : contents.nonEmptyItems()) {
+         for (ItemStack containedStack : contents.nonEmptyItemCopyStream().toList()) {
             if (namesMatch(containedStack, query)) return true;
          }
       }
@@ -140,7 +140,7 @@ public class ChestSearchController {
    private static boolean matchesBundleContents(ItemStack stack, String query) {
       BundleContents contents = stack.get(DataComponents.BUNDLE_CONTENTS);
       if (contents != null) {
-         for (ItemStack containedStack : contents.itemsCopy()) {
+         for (ItemStack containedStack : contents.itemCopyStream().toList()) {
             if (namesMatch(containedStack, query)) return true;
          }
       }
@@ -154,7 +154,7 @@ public class ChestSearchController {
       return predicate.test(searchableName, query);
    }
 
-   public void onDrawGui(GuiGraphics graphics, Screen screen, PoseStack poseStack, float mouseX, float mouseY, float partialTick) {
+   public void onDrawGui(GuiGraphicsExtractor graphics, Screen screen, PoseStack poseStack, float mouseX, float mouseY, float partialTick) {
       if (!chestSearchBarModule.isToggled() || searchBox == null) return;
       poseStack.pushPose();
       graphics.nextStratum();
@@ -185,12 +185,12 @@ public class ChestSearchController {
          searchBox.setTextColor(-1);
       }
       graphics.fill(searchBox.getX() + 2, searchBox.getY(), searchBox.getRight(), searchBox.getBottom(), BACKGROUND_COLOR);
-      graphics.hLine(searchBox.getX() + 2, searchBox.getRight(), searchBox.getBottom(), -1);
-      graphics.vLine(searchBox.getRight(), searchBox.getY(), searchBox.getBottom(), -1);
+      graphics.horizontalLine(searchBox.getX() + 2, searchBox.getRight(), searchBox.getBottom(), -1);
+      graphics.verticalLine(searchBox.getRight(), searchBox.getY(), searchBox.getBottom(), -1);
       graphics.nextStratum();
-      graphics.hLine(searchBox.getX() + 2, searchBox.getRight(), searchBox.getY(), BORDER_COLOR);
-      graphics.vLine(searchBox.getX() + 2, searchBox.getY(), searchBox.getBottom() + 1, BORDER_COLOR);
-      searchBox.render(graphics, (int)mouseX, (int)mouseY, partialTick);
+      graphics.horizontalLine(searchBox.getX() + 2, searchBox.getRight(), searchBox.getY(), BORDER_COLOR);
+      graphics.verticalLine(searchBox.getX() + 2, searchBox.getY(), searchBox.getBottom() + 1, BORDER_COLOR);
+      searchBox.extractRenderState(graphics, (int)mouseX, (int)mouseY, partialTick);
       poseStack.popPose();
    }
 
@@ -224,7 +224,7 @@ public class ChestSearchController {
          searchBox.setMaxLength(32);
          searchBox.setBordered(true);
          searchBox.setResponder(newText -> text = newText);
-         Screens.getButtons(screen).add(searchBox);
+         Screens.getWidgets(screen).add(searchBox);
       }
    }
 }

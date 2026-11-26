@@ -9,13 +9,15 @@
 
 package dev.zio.client.commands;
 
+import net.minecraft.client.multiplayer.chat.GuiMessageSource;
+import dev.zio.mixin.ChatComponentInvoker;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.utils.chat.ChatUtils;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
@@ -34,7 +36,7 @@ public final class PrintCommand extends Command {
       RequiredArgumentBuilder messageArgument = Command.argument("message", messageType);
       com.mojang.brigadier.Command<Object> printMessage = context -> {
          Gui gui = ClientAccess.zioMinecraft.gui;
-         ChatComponent chat = gui.getChat();
+         ChatComponent chat = gui.hud.getChat();
          Class<String> messageClass = String.class;
          String message = context.getArgument("message", messageClass);
          Component component = Component.nullToEmpty(message);
@@ -42,7 +44,7 @@ public final class PrintCommand extends Command {
          int signatureId = (int)(random * 10000.0D);
          MessageSignature signature = ChatUtils.createSignature(signatureId);
          GuiMessageTag tag = ChatUtils.MESSAGE_TAG;
-         chat.addMessage(component, signature, tag);
+         ((ChatComponentInvoker)chat).zio$addMessage(component, signature, GuiMessageSource.SYSTEM_CLIENT, tag);
          return 1;
       };
       ArgumentBuilder messageCommand = messageArgument.executes(printMessage);

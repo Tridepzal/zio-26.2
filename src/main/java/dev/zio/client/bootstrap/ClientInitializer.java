@@ -135,14 +135,14 @@ public final class ClientInitializer {
 
    private static void requireEnvironment() {
       FabricLoader fabric = FabricLoader.getInstance();
-      if (fabric.getEnvironmentType() != EnvType.CLIENT || Runtime.version().feature() < 21) {
-         throw new IllegalStateException("Zio requires the Fabric client environment and Java 21 or newer.");
+      if (fabric.getEnvironmentType() != EnvType.CLIENT || Runtime.version().feature() < 25) {
+         throw new IllegalStateException("Zio requires the Fabric client environment and Java 25 or newer.");
       }
       String minecraft = fabric.getModContainer("minecraft")
          .orElseThrow(() -> new IllegalStateException("Minecraft mod container is missing."))
          .getMetadata().getVersion().getFriendlyString();
-      if (!"1.21.11".equals(minecraft)) {
-         throw new IllegalStateException("Zio requires Minecraft 1.21.11; found " + minecraft);
+      if (!"26.2".equals(minecraft) && !minecraft.startsWith("26.2.")) {
+         throw new IllegalStateException("Zio requires Minecraft 26.2; found " + minecraft);
       }
    }
 }

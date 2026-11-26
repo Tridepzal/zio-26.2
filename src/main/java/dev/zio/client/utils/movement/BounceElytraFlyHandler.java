@@ -413,9 +413,9 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
       Direction openSide = this.getOpenHorizontalSide();
       BlockPos localPosition = PlayerStateUtils.getLocalRoundedBlockPosition();
       if (openSide == null) {
-         return localPosition.getBottomCenter();
+         return Vec3.atBottomCenterOf(localPosition);
       }
-      return localPosition.relative(openSide).getBottomCenter();
+      return Vec3.atBottomCenterOf(localPosition.relative(openSide));
    }
 
    public Direction getOpenHorizontalSide() {

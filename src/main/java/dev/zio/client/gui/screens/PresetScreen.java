@@ -20,7 +20,7 @@ import dev.zio.client.settings.options.PresetCategory;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class PresetScreen extends ClientScreen {
    private final PresetListPanel listPanel = new PresetListPanel(this);
@@ -45,7 +45,7 @@ public final class PresetScreen extends ClientScreen {
 
    @Override
    public void renderContents(
-      GuiGraphics graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+      GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
    ) {
       this.fileDropHintAnimation
          .setTarget(

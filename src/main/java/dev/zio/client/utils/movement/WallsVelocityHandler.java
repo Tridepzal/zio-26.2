@@ -182,7 +182,7 @@ public class WallsVelocityHandler extends VelocityModeHandler {
    @Override
    public void onSendPosition(LocalPlayerSendPositionEvent event) {
       if (EventStage.Post == event.getStage()
-         || ClientAccess.zioMinecraft.screen instanceof AbstractContainerScreen
+         || ClientAccess.zioMinecraft.gui.screen() instanceof AbstractContainerScreen
          || !this.canApplyWallVelocity()
          || !this.velocityModule.reduceSetting.getValue()) {
          return;

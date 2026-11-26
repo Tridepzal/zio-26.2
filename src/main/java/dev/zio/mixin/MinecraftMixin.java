@@ -9,6 +9,12 @@
 
 package dev.zio.mixin;
 
+import dev.zio.client.managers.ShaderRegistry;
+import org.objectweb.asm.Opcodes;
+import dev.zio.client.utils.math.Vec3Utils;
+import dev.zio.client.utils.LockUtils;
+import dev.zio.client.modules.render.FreeLookModule;
+import dev.zio.client.modules.player.FreecamModule;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -55,13 +61,8 @@ public class MinecraftMixin {
    private static AutoCrystalModule autoCrystalModule = ClientContext.getModule(AutoCrystalModule.class);
    private static NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
    private static DiscordModule discordModule = ClientContext.getModule(DiscordModule.class);
-   @Unique
-   private Screen previousScreen;
    @Shadow
    public int missTime;
-   @Shadow
-   @Nullable
-   public Screen screen;
    private static boolean shutdownSaveStarted = false;
 
    @Inject(method = "startAttack", at = @At("HEAD"))
@@ -72,7 +73,7 @@ public class MinecraftMixin {
       }
    }
 
-   @Inject(method = "destroy", at = @At("HEAD"))
+   @Inject(method = "exitWorldAndClose", at = @At("HEAD"))
    public void saveConfigurationOnDestroy(CallbackInfo callback) {
       if (!shutdownSaveStarted
          && ClientContext.configurationManager != null) {
@@ -102,29 +103,92 @@ public class MinecraftMixin {
       return multiTaskModule.isToggled() ? false : originalDestroying;
    }
 
-   @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
-   private void postBeforeScreenChange(Screen newScreen, CallbackInfo callback) {
-      this.previousScreen = this.screen;
-      ScreenChangeEvent.Before event = new ScreenChangeEvent.Before(
-         this.previousScreen, newScreen
-      );
-      ClientAccess.eventBus
-         .post(event);
-      if (event.isCancelled()) {
+   @Unique
+   private boolean pickingFromFreecam = false;
+
+   @Shadow
+   private void pick(float partialTicks) {
+   }
+
+   @Unique
+   private static FreecamModule zio$freecam() {
+      return ClientContext.getModule(FreecamModule.class);
+   }
+
+   @Unique
+   private static FreeLookModule zio$freelook() {
+      return ClientContext.getModule(FreeLookModule.class);
+   }
+
+   // GameRenderer#pick moved to Minecraft#pick in 26.1.
+   @Inject(method = "pick", at = @At("HEAD"), cancellable = true)
+   private void applyCameraPicking(float partialTick, CallbackInfo callback) {
+      if (zio$freecam().isToggled()
+         && ((Minecraft)(Object)this).getCameraEntity() != null
+         && !this.pickingFromFreecam) {
+         callback.cancel();
+         Entity cameraEntity = ((Minecraft)(Object)this).getCameraEntity();
+         double savedX = cameraEntity.getX();
+         double savedY = cameraEntity.getY();
+         double savedZ = cameraEntity.getZ();
+         double savedPreviousX = cameraEntity.xo;
+         double savedPreviousY = cameraEntity.yo;
+         double savedPreviousZ = cameraEntity.zo;
+         float savedYaw = cameraEntity.getYRot();
+         float savedPitch = cameraEntity.getXRot();
+         float savedPreviousYaw = cameraEntity.yRotO;
+         float savedPreviousPitch = cameraEntity.xRotO;
+         cameraEntity.xo = zio$freecam().previousCameraPosition.x;
+         cameraEntity.yo = zio$freecam().previousCameraPosition.y
+            - cameraEntity.getEyeHeight(cameraEntity.getPose());
+         cameraEntity.zo = zio$freecam().previousCameraPosition.z;
+         cameraEntity.setYRot(zio$freecam().cameraYaw);
+         cameraEntity.setYHeadRot(zio$freecam().cameraYaw);
+         cameraEntity.setXRot(zio$freecam().cameraPitch);
+         cameraEntity.yRotO = zio$freecam().previousCameraYaw;
+         cameraEntity.xRotO = zio$freecam().previousCameraPitch;
+         this.pickingFromFreecam = true;
+         LockUtils.runWithSharedLock(
+            () -> {
+               Vec3Utils.setComponents(
+                  cameraEntity.position(),
+                  zio$freecam().cameraPosition.x,
+                  zio$freecam().cameraPosition.y
+                     - cameraEntity.getEyeHeight(cameraEntity.getPose()),
+                  zio$freecam().cameraPosition.z
+               );
+               this.pick(partialTick);
+               Vec3Utils.setComponents(
+                  cameraEntity.position(), savedX, savedY, savedZ
+               );
+            });
+         this.pickingFromFreecam = false;
+         cameraEntity.xo = savedPreviousX;
+         cameraEntity.yo = savedPreviousY;
+         cameraEntity.zo = savedPreviousZ;
+         cameraEntity.setYRot(savedYaw);
+         cameraEntity.setXRot(savedPitch);
+         cameraEntity.yRotO = savedPreviousYaw;
+         cameraEntity.xRotO = savedPreviousPitch;
+      }
+
+      if (zio$freelook().isToggled() && !zio$freecam().isToggled()) {
          callback.cancel();
       }
    }
 
-   @Inject(method = "setScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;init(II)V", shift = Shift.AFTER), cancellable = true)
-   private void postAfterScreenInit(Screen newScreen, CallbackInfo callback) {
-      ScreenChangeEvent.AfterInit event = new ScreenChangeEvent.AfterInit(
-         this.previousScreen, newScreen
-      );
-      ClientAccess.eventBus
-         .post(event);
-      if (event.isCancelled()) {
-         callback.cancel();
-      }
+   // Zio's shader registry needs GameRenderer#mainRenderTarget, so it is created once Minecraft has assigned the field.
+   @Inject(
+      method = "<init>",
+      at = @At(
+         value = "FIELD",
+         target = "Lnet/minecraft/client/Minecraft;gameRenderer:Lnet/minecraft/client/renderer/GameRenderer;",
+         opcode = Opcodes.PUTFIELD,
+         shift = Shift.AFTER
+      )
+   )
+   private void initializeShaderRegistry(CallbackInfo callback) {
+      ClientContext.shaderRegistry = new ShaderRegistry();
    }
 
    @Inject(method = "tick", at = @At("HEAD"))
@@ -147,8 +211,8 @@ public class MinecraftMixin {
    private boolean confirmGameClose(Minecraft client) {
       if (antiQuitModule.isToggled()
          && antiQuitModule.gameCloseSetting.getValue()) {
-         if (!(client.screen instanceof ConfirmGameCloseScreen)) {
-            client.setScreen(new ConfirmGameCloseScreen());
+         if (!(client.gui.screen() instanceof ConfirmGameCloseScreen)) {
+            client.gui.setScreen(new ConfirmGameCloseScreen());
          }
 
          return false;

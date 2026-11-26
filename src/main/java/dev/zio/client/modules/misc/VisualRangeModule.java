@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.misc;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.ClientChunkCacheReplaceWithPacketDataEvent;
@@ -274,7 +275,7 @@ public class VisualRangeModule extends Module {
                };
                notification.withStyle(colorStyle);
                BlockPos signPosition = sign.getBlockPos();
-               Vec3 position = signPosition.getCenter();
+               Vec3 position = Vec3.atCenterOf(signPosition);
                this.addPositionInteractions(notification, position);
 
                MessageSignature signature = ChatUtils.createSignature(signMessageId);
@@ -295,7 +296,7 @@ public class VisualRangeModule extends Module {
       PacketEvent.Receive event
    ) {
       if (!(event.getPacket() instanceof ClientboundAddEntityPacket packet)
-         || packet.getType() != EntityType.ENDER_PEARL) {
+         || packet.getType() != EntityTypes.ENDER_PEARL) {
          return;
       }
       Setting<Boolean> enderPearlsOption = this.enderPearlsSetting;

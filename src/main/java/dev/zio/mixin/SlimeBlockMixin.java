@@ -36,13 +36,6 @@ public class SlimeBlockMixin {
       }
    }
 
-   @Inject(method = "bounceUp", at = @At("HEAD"), cancellable = true)
-   private void suppressSlimeBounce(Entity entity, CallbackInfo callback) {
-      if (noslow.isToggled() && noslow.slimeSetting.getValue() && noslow.noSlimeBounceSetting.getValue()) {
-         callback.cancel();
-      }
-   }
-
    @Unique
    private static void zio$bindSlimeBlockModules(ModuleRegistry moduleRegistry) {
       noslow = (NoSlowModule)moduleRegistry.getModule(NoSlowModule.class);

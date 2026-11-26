@@ -59,7 +59,7 @@ public class ShulkerPlacementController extends ChestStealerController {
             Direction fallbackDirection = Direction.UP;
             Direction openDirection = (Direction)BlockInteractionUtils.getStrictDirectionsOrFallback(shulkerPosition, fallbackDirection).getFirst();
 
-            Vec3 hitPosition = shulkerPosition.getCenter().relative(openDirection, 0.5D);
+            Vec3 hitPosition = Vec3.atCenterOf(shulkerPosition).relative(openDirection, 0.5D);
             BlockHitResult openHit = new BlockHitResult(hitPosition, openDirection, shulkerPosition, false);
             InteractionHand openHand = event.getHand();
             PacketSender.sendUseItemOn(openHand, openHit);

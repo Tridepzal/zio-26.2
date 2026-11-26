@@ -17,7 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -40,7 +40,7 @@ public class BlockEntityRenderDispatcherMixin {
          } else {
             if (noRenderModule.isToggled()
                && noRenderModule.tileEntitiesSetting.getValue()
-               && renderState.blockPos.distSqr(Minecraft.getInstance().gameRenderer.getMainCamera().blockPosition())
+               && renderState.blockPos.distSqr(Minecraft.getInstance().gameRenderer.mainCamera().blockPosition())
                   > noRenderModule.tileDistanceSetting
                         .getValue()
                      * noRenderModule.tileDistanceSetting

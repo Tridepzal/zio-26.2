@@ -14,16 +14,12 @@ import dev.zio.client.ClientContext;
 import dev.zio.client.utils.combat.DamageUtils;
 import dev.zio.client.utils.entity.EntityUtils;
 
-import java.util.Iterator;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.entity.BedBlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.Vec3;
 
 public class BedBreakScanner implements ClientAccess {
@@ -53,43 +49,29 @@ public class BedBreakScanner implements ClientAccess {
       float bestDamage = 0.0F;
       BlockPos bestPosition = null;
 
-      Iterator blockEntities = ClientContext.worldStateManager.getBlockEntities().iterator();
-
-      while (blockEntities.hasNext()) {
-         BlockEntity candidate = (BlockEntity)blockEntities.next();
-         if (candidate instanceof BedBlockEntity) {
-            BlockState stateSnapshot = candidate.getBlockState();
-            EnumProperty partProperty = BedBlock.PART;
-
-            if (((BedPart)stateSnapshot.getValue(partProperty)) != BedPart.FOOT) {
-               BlockPos rangePosition = candidate.getBlockPos();
-               Vec3 rangeCenterSnapshot = rangePosition.getCenter();
-
-               if (!(rangeCenterSnapshot.distanceTo(this.eyePosition) > this.range)) {
-                  BlockPos targetPosition = candidate.getBlockPos();
-                  Vec3 targetCenterSnapshot = targetPosition.getCenter();
-                  LivingEntity damageTarget = target;
-
-                  float targetDamage = DamageUtils.getBedDamage(targetCenterSnapshot, damageTarget);
-
-                  BlockPos selfPosition = candidate.getBlockPos();
-                  Vec3 selfCenterSnapshot = selfPosition.getCenter();
-                  LocalPlayer selfPlayer = ClientAccess.zioMinecraft.player;
-
-                  float selfDamage = DamageUtils.getBedDamage(selfCenterSnapshot, selfPlayer);
-
-                  if (selfDamage >= EntityUtils.getPlayerHealthWithAbsorption()) {
-                     if (this.module.antiSuicideSetting.getValue()) {
-                        continue;
-                     }
+      // Beds stopped being block entities in 26.1, so scan the blocks within range instead.
+      int radius = (int)Math.ceil(this.range);
+      BlockPos origin = BlockPos.containing(this.eyePosition);
+      for (BlockPos scanned : BlockPos.betweenClosed(origin.offset(-radius, -radius, -radius), origin.offset(radius, radius, radius))) {
+         BlockState stateSnapshot = ClientAccess.zioMinecraft.level.getBlockState(scanned);
+         if (stateSnapshot.getBlock() instanceof BedBlock && stateSnapshot.getValue(BedBlock.PART) != BedPart.FOOT) {
+            BlockPos candidatePosition = scanned.immutable();
+            Vec3 candidateCenter = Vec3.atCenterOf(candidatePosition);
+            if (!(candidateCenter.distanceTo(this.eyePosition) > this.range)) {
+               float targetDamage = DamageUtils.getBedDamage(candidateCenter, target);
+               LocalPlayer selfPlayer = ClientAccess.zioMinecraft.player;
+               float selfDamage = DamageUtils.getBedDamage(candidateCenter, selfPlayer);
+               if (selfDamage >= EntityUtils.getPlayerHealthWithAbsorption()) {
+                  if (this.module.antiSuicideSetting.getValue()) {
+                     continue;
                   }
+               }
 
-                  if (!(selfDamage > this.maximumSelfDamage)
-                     && !(targetDamage < this.minimumDamage)
-                     && (bestPosition == null || targetDamage > bestDamage)) {
-                     bestPosition = candidate.getBlockPos();
-                     bestDamage = targetDamage;
-                  }
+               if (!(selfDamage > this.maximumSelfDamage)
+                  && !(targetDamage < this.minimumDamage)
+                  && (bestPosition == null || targetDamage > bestDamage)) {
+                  bestPosition = candidatePosition;
+                  bestDamage = targetDamage;
                }
             }
          }

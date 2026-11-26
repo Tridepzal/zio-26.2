@@ -10,11 +10,11 @@
 package dev.zio.mixin;
 
 import dev.zio.client.managers.ModuleRegistry;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-@Mixin(Material.class)
+@Mixin(SpriteId.class)
 public interface MaterialModuleBindings {
    @Invoker(value = "zio$bindMaterialModules", remap = false)
    static void bind(ModuleRegistry registry) {

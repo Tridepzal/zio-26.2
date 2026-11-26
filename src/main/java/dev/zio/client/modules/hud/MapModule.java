@@ -10,6 +10,7 @@
 package dev.zio.client.modules.hud;
 
 
+import dev.zio.client.render.compat.SharedBuffers;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.render.GuiDrawUtils;
@@ -35,8 +36,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
-import net.minecraft.client.renderer.RenderBuffers;
+import dev.zio.client.render.compat.MultiBufferSource.BufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
@@ -149,7 +149,7 @@ public class MapModule extends HudWidgetModule {
 
          while (chunks.hasNext()) {
             BlockPos dungeonPosition = (BlockPos)chunks.next();
-            ChunkPos dungeonChunk = new ChunkPos(dungeonPosition);
+            ChunkPos dungeonChunk = ChunkPos.containing(dungeonPosition);
             if (this.isChunkWithinRange(dungeonChunk)) {
                Setting<Color> dungeonColorOption = newChunks.dungeonFillSetting;
                Color dungeonFill = dungeonColorOption.getValue();
@@ -208,7 +208,7 @@ public class MapModule extends HudWidgetModule {
       PoseStack poses, ChunkPos chunk, Color color
    ) {
       GameRenderer gameRenderer = ClientAccess.zioMinecraft.gameRenderer;
-      Camera camera = gameRenderer.getMainCamera();
+      Camera camera = gameRenderer.mainCamera();
       Vec3 cameraPosition = camera.position();
       double cameraCoordinate = cameraPosition.x;
       float cameraOffsetX = (float)(cameraCoordinate - chunk.getMinBlockX());
@@ -267,7 +267,7 @@ public class MapModule extends HudWidgetModule {
 
             float rotationOffset = 45.0F;
             GameRenderer gameRenderer = ClientAccess.zioMinecraft.gameRenderer;
-            Camera camera = gameRenderer.getMainCamera();
+            Camera camera = gameRenderer.mainCamera();
             float rotationDegrees = rotationOffset + camera.yRot();
             Quaternionf arrowRotation = rotationAxis.rotationDegrees(rotationDegrees);
             poses.mulPose((Quaternionfc)arrowRotation);
@@ -293,8 +293,7 @@ public class MapModule extends HudWidgetModule {
                256,
                pointerArgb
             );
-            RenderBuffers renderBuffers = ClientAccess.zioMinecraft.renderBuffers();
-            BufferSource bufferSource = renderBuffers.bufferSource();
+            BufferSource bufferSource = SharedBuffers.bufferSource();
             bufferSource.endBatch();
          }
       }

@@ -9,13 +9,15 @@
 
 package dev.zio.client.render;
 
+import dev.zio.client.render.compat.FontCompat;
+import dev.zio.client.render.compat.SharedBuffers;
 import dev.zio.client.ClientAccess;
 
 import com.mojang.blaze3d.platform.Lighting.Entry;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import com.mojang.blaze3d.PrimitiveTopology;
 import java.awt.Color;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
@@ -50,10 +52,10 @@ public final class GuiDrawUtils implements ClientAccess {
 
    static {
       quadBuffer.setFormat(
-         Mode.QUADS, DefaultVertexFormat.POSITION_COLOR
+         PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR
       );
       lineBuffer.setFormat(
-         Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH
+         PrimitiveTopology.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH
       );
    }
 
@@ -68,8 +70,7 @@ public final class GuiDrawUtils implements ClientAccess {
    ) {
       RenderType renderType = ClientRenderTypes.image(texture, false);
       Matrix4f matrix = poseStack.last().pose();
-      VertexConsumer vertices = ClientAccess.zioMinecraft.renderBuffers()
-         .bufferSource()
+      VertexConsumer vertices = SharedBuffers.bufferSource()
          .getBuffer(renderType);
       vertices.addVertex(matrix, left, top, 0.0F).setUv(minU, minV).setColor(color);
       vertices.addVertex(matrix, left, bottom, 0.0F).setUv(minU, maxV).setColor(color);
@@ -104,7 +105,7 @@ public final class GuiDrawUtils implements ClientAccess {
    ) {
       if (!stack.isEmpty()) {
          ItemStackRenderState renderState = new ItemStackRenderState();
-         SubmitNodeStorage submitNodes = ClientAccess.zioMinecraft.gameRenderer.getSubmitNodeStorage();
+         SubmitNodeStorage submitNodes = RenderUtils.getLevelSubmitNodeStorage();
          ClientAccess.zioMinecraft.getItemModelResolver()
             .updateForTopItem(
                renderState,
@@ -117,12 +118,12 @@ public final class GuiDrawUtils implements ClientAccess {
          int depthScale = 1;
          if (renderState.usesBlockLight()) {
             ClientAccess.zioMinecraft.gameRenderer
-               .getLighting()
+               .lighting()
                .setupFor(Entry.ITEMS_3D);
             depthScale = 16;
          } else {
             ClientAccess.zioMinecraft.gameRenderer
-               .getLighting()
+               .lighting()
                .setupFor(Entry.ITEMS_FLAT);
          }
 
@@ -215,8 +216,8 @@ public final class GuiDrawUtils implements ClientAccess {
 
          FontRenderer initializedFontRenderer = FontRenderer.INSTANCE;
       }
-      ClientAccess.zioMinecraft.font
-         .drawInBatch(
+      FontCompat.drawInBatch(
+            ClientAccess.zioMinecraft.font,
             text,
             x,
             y,

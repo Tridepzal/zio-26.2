@@ -121,7 +121,7 @@ public class PusherModule extends Module {
             if (this.rotateSetting.getValue()) {
                RotationManager rotationSnapshot = ClientContext.rotationManager;
                BlockPos anglePosition = placement.position();
-               Vec3 angleCenterSnapshot = anglePosition.getCenter();
+               Vec3 angleCenterSnapshot = Vec3.atCenterOf(anglePosition);
                Direction angleDirection = placement.direction();
 
                rotationSnapshot.requestRotation(RotationManager.getRotationsToFace(angleCenterSnapshot, angleDirection), 500);
@@ -273,7 +273,7 @@ public class PusherModule extends Module {
    ) {
       Vec3 eyeSnapshot = ClientAccess.zioMinecraft.player.getEyePosition();
 
-      Vec3 center = position.getCenter();
+      Vec3 center = Vec3.atCenterOf(position);
       double distance = eyeSnapshot.distanceTo(center);
 
       if (distance > this.getRange()) {

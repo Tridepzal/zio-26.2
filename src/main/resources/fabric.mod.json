@@ -20,14 +20,14 @@
     ]
   },
   "depends": {
-    "fabricloader": ">=0.19.5",
-    "minecraft": "1.21.11",
-    "java": ">=21",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.2",
+    "java": ">=25",
     "fabric-api": "*"
   },
   "suggests": {
-    "baritone-meteor": "1.21.11-SNAPSHOT",
-    "viafabricplus": "4.4.9",
+    "baritone-meteor": "26.2-SNAPSHOT",
+    "viafabricplus": ">=5.0.3",
     "entityculling": "*",
     "sodium": "*",
     "lithium": "*",

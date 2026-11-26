@@ -25,7 +25,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
-import net.minecraft.client.GuiMessage.Line;
+import net.minecraft.client.multiplayer.chat.GuiMessage.Line;
 import net.minecraft.network.chat.Component;
 
 public class AntiSpamModule extends Module {
@@ -72,7 +72,7 @@ public class AntiSpamModule extends Module {
             }
             if (indicatorSetting.getValue()) {
                 messageStacks.computeIfPresent(pendingMessage, (message, stack) -> {
-                    ((VisibleChatLinesAccess) ClientAccess.zioMinecraft.gui.getChat()).getVisible().remove(stack.line());
+                    ((VisibleChatLinesAccess) ClientAccess.zioMinecraft.gui.hud.getChat()).getVisible().remove(stack.line());
                     return stack;
                 });
                 messageStacks.putIfAbsent(pendingMessage, new MessageStack(1L, event.getLine()));

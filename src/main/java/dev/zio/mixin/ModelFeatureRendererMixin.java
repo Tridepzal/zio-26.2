@@ -14,9 +14,6 @@ import dev.zio.client.ClientAccess;
 import dev.zio.client.events.EventStage;
 import dev.zio.client.events.ModelFeatureRendererRenderModelEvent;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
-import net.minecraft.client.renderer.OutlineBufferSource;
-import net.minecraft.client.renderer.SubmitNodeStorage.ModelSubmit;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,9 +23,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ModelFeatureRenderer.class)
 public class ModelFeatureRendererMixin {
-   @Inject(method = "renderModel", at = @At("HEAD"))
+   @Inject(method = "prepareModel", at = @At("HEAD"))
    private void postBeforeEntityModelRender(
-      ModelSubmit submission, RenderType renderType, VertexConsumer vertices, OutlineBufferSource outlineBuffers, BufferSource buffers, CallbackInfo callback
+      ModelFeatureRenderer.Submit<?> submission, CallbackInfo callback
    ) {
       if (submission.model() instanceof EntityModel entityModel) {
          ModelFeatureRendererRenderModelEvent event = new ModelFeatureRendererRenderModelEvent(entityModel, EventStage.Pre);
@@ -37,9 +34,9 @@ public class ModelFeatureRendererMixin {
       }
    }
 
-   @Inject(method = "renderModel", at = @At("RETURN"))
+   @Inject(method = "prepareModel", at = @At("RETURN"))
    private void postAfterEntityModelRender(
-      ModelSubmit submission, RenderType renderType, VertexConsumer vertices, OutlineBufferSource outlineBuffers, BufferSource buffers, CallbackInfo callback
+      ModelFeatureRenderer.Submit<?> submission, CallbackInfo callback
    ) {
       if (submission.model() instanceof EntityModel entityModel) {
          ModelFeatureRendererRenderModelEvent event = new ModelFeatureRendererRenderModelEvent(entityModel, EventStage.Post);

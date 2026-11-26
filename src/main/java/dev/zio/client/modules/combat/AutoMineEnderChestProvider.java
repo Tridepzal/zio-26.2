@@ -39,7 +39,7 @@ public final class AutoMineEnderChestProvider extends AutoMineProviderBase {
          Vec3 eyeSnapshot = ClientAccess.zioMinecraft.player.getEyePosition();
 
          BlockPos blockPosition = blockEntity.getBlockPos();
-         Vec3 blockCenter = blockPosition.getCenter();
+         Vec3 blockCenter = Vec3.atCenterOf(blockPosition);
          double distance = eyeSnapshot.distanceTo(blockCenter);
          Setting<Float> rangeSetting = this.autoMine.rangeSetting;
 

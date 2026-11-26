@@ -20,8 +20,8 @@ import dev.zio.client.modules.render.NoRenderModule;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
@@ -36,7 +36,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
-@Mixin(Gui.class)
+// The in-game HUD moved from Gui into Hud in 26.2.
+@Mixin(Hud.class)
 public class GuiMixin {
    private static final ExtraTabModule extraTabModule = ClientContext.getModule(ExtraTabModule.class);
    private static final HUDModule hudModule = ClientContext.getModule(HUDModule.class);
@@ -50,24 +51,24 @@ public class GuiMixin {
    @Final
    private Minecraft minecraft;
 
-   @Inject(method = "render", at = @At("HEAD"))
+   @Inject(method = "extractRenderState", at = @At("HEAD"))
    private void resetHudRenderColor(
-      GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback
+      GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback
    ) {
       RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
    }
 
-   @Inject(method = "renderSelectedItemName", at = @At("HEAD"), cancellable = true)
-   private void suppressHeldItemTooltip(GuiGraphics graphics, CallbackInfo callback) {
+   @Inject(method = "extractSelectedItemName", at = @At("HEAD"), cancellable = true)
+   private void suppressHeldItemTooltip(GuiGraphicsExtractor graphics, CallbackInfo callback) {
       if (noRenderModule.isToggled()
          && noRenderModule.heldTooltipsSetting.getValue()) {
          callback.cancel();
       }
    }
 
-   @Inject(method = "renderEffects", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "extractEffects", at = @At("HEAD"), cancellable = true)
    private void suppressEffectIcons(
-      GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback
+      GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback
    ) {
       if (hudModule.isToggled()
          && hudModule.iconsSetting
@@ -77,8 +78,8 @@ public class GuiMixin {
       }
    }
 
-   @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
-   private void cancelVanillaCrosshair(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
+   @Inject(method = "extractCrosshair", at = @At("HEAD"), cancellable = true)
+   private void cancelVanillaCrosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
       if (!crosshair.isToggled()) {
          return;
       }
@@ -100,26 +101,26 @@ public class GuiMixin {
       poses.translate(-left, -top);
    }
 
-   @Inject(method = "renderCrosshair", at = @At("RETURN"))
-   private void restoreCrosshairPose(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
+   @Inject(method = "extractCrosshair", at = @At("RETURN"))
+   private void restoreCrosshairPose(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
       if (crosshair.isToggled() && !crosshair.shouldHideVanillaCrosshair()) {
          graphics.pose().popMatrix();
       }
    }
 
-   @ModifyExpressionValue(method = "renderCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/CameraType;isFirstPerson()Z"))
+   @ModifyExpressionValue(method = "extractCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/CameraType;isFirstPerson()Z"))
    private boolean showVanillaCrosshairInThirdPerson(boolean firstPerson) {
       return firstPerson || crosshair.isToggled() && !crosshair.shouldHideVanillaCrosshair() && crosshair.thirdPersonSetting.getValue();
    }
 
-   @ModifyExpressionValue(method = "renderCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+   @ModifyExpressionValue(method = "extractCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
    public Object suppressCrosshairAttackIndicator(Object originalStatus) {
       return noHitDelayModule.isToggled() ? AttackIndicatorStatus.OFF : originalStatus;
    }
 
    @Inject(method = "displayScoreboardSidebar", at = @At("HEAD"), cancellable = true)
    private void suppressScoreboardSidebar(
-      GuiGraphics graphics, Objective objective, CallbackInfo callback
+      GuiGraphicsExtractor graphics, Objective objective, CallbackInfo callback
    ) {
       if (noRenderModule.isToggled() && noRenderModule.scoreBoardSetting.getValue()) {
          callback.cancel();
@@ -139,14 +140,14 @@ public class GuiMixin {
 
    @Inject(method = "displayScoreboardSidebar", at = @At("TAIL"), cancellable = true)
    private void restoreScoreboardPose(
-      GuiGraphics graphics, Objective objective, CallbackInfo callback
+      GuiGraphicsExtractor graphics, Objective objective, CallbackInfo callback
    ) {
       graphics.pose().popMatrix();
    }
 
-   @Inject(method = "renderOverlayMessage", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "extractOverlayMessage", at = @At("HEAD"), cancellable = true)
    private void suppressActionBar(
-      GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback
+      GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback
    ) {
       if (noRenderModule.isToggled()
          && noRenderModule.actionBarSetting.getValue()) {
@@ -154,9 +155,9 @@ public class GuiMixin {
       }
    }
 
-   @Inject(method = "renderTabList", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "extractTabList", at = @At("HEAD"), cancellable = true)
    private void renderSmoothTabList(
-      GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback
+      GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback
    ) {
       if (extraTabModule.isToggled()
          && extraTabModule.smoothSetting.getValue()) {
@@ -168,15 +169,15 @@ public class GuiMixin {
          if (openProgress != 0.0F) {
             poses.pushMatrix();
             poses.translate(0.0F, (1.0F - openProgress) * -graphics.guiHeight());
-            this.tabList.render(graphics, graphics.guiWidth(), scoreboard, objective);
+            this.tabList.extractRenderState(graphics, graphics.guiWidth(), scoreboard, objective);
             poses.popMatrix();
          }
       }
    }
 
    @ModifyArgs(
-      method = "renderCameraOverlays",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderTextureOverlay(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/resources/Identifier;F)V", ordinal = 0)
+      method = "extractCameraOverlays",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V", ordinal = 0)
    )
    private void applyBlindnessOverlayVisibility(Args arguments) {
       if (noRenderModule.isToggled()

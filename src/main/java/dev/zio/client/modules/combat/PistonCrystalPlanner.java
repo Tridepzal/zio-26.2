@@ -65,7 +65,7 @@ final class PistonCrystalPlanner {
       for (Candidate candidate : this.candidates(target)) {
          BlockPos position = candidate.position().offset(0, height, 0);
          Direction outward = candidate.outward();
-         double candidateScore = -ClientAccess.zioMinecraft.player.getEyePosition().distanceTo(position.getCenter());
+         double candidateScore = -ClientAccess.zioMinecraft.player.getEyePosition().distanceTo(Vec3.atCenterOf(position));
          if (candidateScore < score) {
             if (!this.hasVerticalClearance(position, outward.getOpposite(), height)) {
                return null;
@@ -88,11 +88,11 @@ final class PistonCrystalPlanner {
       BlockPos base = crystalPosition.below();
       List<Direction> directions = BlockInteractionUtils.getStrictDirections(base);
       Direction face = directions.isEmpty() ? Direction.UP : directions.getFirst();
-      Vec3 crystalHit = base.getCenter().relative(face, 0.5D);
+      Vec3 crystalHit = Vec3.atCenterOf(base).relative(face, 0.5D);
       if (ClientAccess.zioMinecraft.player.getEyePosition().distanceTo(crystalHit) > this.module.placeRangeSetting.getValue()) {
          return null;
       }
-      Vec3 attackPosition = crystalPosition.getCenter().relative(outward.getOpposite(), 0.02D);
+      Vec3 attackPosition = Vec3.atCenterOf(crystalPosition).relative(outward.getOpposite(), 0.02D);
       if (attackPosition.distanceTo(ClientAccess.zioMinecraft.player.getEyePosition()) > this.module.attackRangeSetting.getValue()) {
          return null;
       }
@@ -117,7 +117,7 @@ final class PistonCrystalPlanner {
       PistonPlacement selected = null;
       double distance = Double.MAX_VALUE;
       for (BlockPos position : this.pistonPositions(crystalPosition, outward)) {
-         double candidateDistance = ClientAccess.zioMinecraft.player.getEyePosition().distanceTo(position.getCenter());
+         double candidateDistance = ClientAccess.zioMinecraft.player.getEyePosition().distanceTo(Vec3.atCenterOf(position));
          if (candidateDistance >= distance) {
             continue;
          }
@@ -201,7 +201,7 @@ final class PistonCrystalPlanner {
          if (position.equals(crystalPosition)) {
             continue;
          }
-         double candidateDistance = ClientAccess.zioMinecraft.player.getEyePosition().distanceTo(position.getCenter());
+         double candidateDistance = ClientAccess.zioMinecraft.player.getEyePosition().distanceTo(Vec3.atCenterOf(position));
          if (candidateDistance >= distance) {
             continue;
          }
@@ -235,7 +235,7 @@ final class PistonCrystalPlanner {
          if (position.equals(crystalPosition) || position.getY() < crystalPosition.getY()) {
             continue;
          }
-         double candidateDistance = ClientAccess.zioMinecraft.player.getEyePosition().distanceTo(position.getCenter());
+         double candidateDistance = ClientAccess.zioMinecraft.player.getEyePosition().distanceTo(Vec3.atCenterOf(position));
          if (candidateDistance >= distance) {
             continue;
          }
@@ -256,7 +256,7 @@ final class PistonCrystalPlanner {
       boolean strict = BlockInteractionUtils.isStrictDirectionEnabled();
       if (this.module.airPlaceSetting.getValue() && allowAir) {
          List<Direction> directions = BlockInteractionUtils.getStrictDirectionsOrFallback(position, Direction.UP);
-         return new BlockHitResult(position.getCenter(), directions.getFirst(), position, false);
+         return new BlockHitResult(Vec3.atCenterOf(position), directions.getFirst(), position, false);
       }
       for (Direction direction : Direction.values()) {
          BlockPos support = position.relative(direction);

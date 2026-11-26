@@ -9,6 +9,7 @@
 
 package dev.zio.client.render;
 
+import dev.zio.client.render.compat.ImmediateDraw;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
@@ -24,7 +25,7 @@ public final class MeshDrawContext {
 
    public static void draw(MeshData mesh) {
       RenderSystem.assertOnRenderThread();
-      getRenderType().draw(mesh);
+      ImmediateDraw.draw(getRenderType(), mesh);
    }
 
    public static void setRenderType(RenderType renderType) {

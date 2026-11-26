@@ -42,7 +42,7 @@ import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientBundleTooltip;
@@ -187,7 +187,7 @@ public class TooltipsModule extends Module {
             DataComponentType<ItemContainerContents> containerComponentType = DataComponents.CONTAINER;
             ItemContainerContents containedItems = hoveredStack.get(containerComponentType);
             if (containedItems != null) {
-               List<ItemStack> contentList = containedItems.stream().toList();
+               List<ItemStack> contentList = containedItems.allItemsCopyStream().toList();
 
                int slotCount = Math.min(contentList.size(), containerItems.size());
                for (int contentIndex = 0; contentIndex < slotCount; contentIndex++) {
@@ -217,7 +217,7 @@ public class TooltipsModule extends Module {
                         ShulkerPreviewScreen previewScreen = new ShulkerPreviewScreen(
                            previewMenu, previewInventory, previewTitle, event.getScreen()
                         );
-                        capturedScreenClient.setScreen(previewScreen);
+                        capturedScreenClient.gui.setScreen(previewScreen);
                      }
                   }
 
@@ -337,14 +337,14 @@ public class TooltipsModule extends Module {
       }
    }
 
-   public void renderItemPreview(GuiGraphics graphics, ItemStack stack, float x, float y) {
+   public void renderItemPreview(GuiGraphicsExtractor graphics, ItemStack stack, float x, float y) {
       Matrix3x2fStack pose = graphics.pose();
       pose.pushMatrix();
       pose.scale(ITEM_PREVIEW_SCALE, ITEM_PREVIEW_SCALE);
       pose.translate(ITEM_PREVIEW_OFFSET_X, 0.0F);
       int itemX = (int)(x / ITEM_PREVIEW_SCALE);
       int itemY = (int)(y / ITEM_PREVIEW_SCALE);
-      graphics.renderItem(stack, itemX, itemY);
+      graphics.item(stack, itemX, itemY);
       pose.popMatrix();
    }
 
@@ -362,7 +362,7 @@ public class TooltipsModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
-      Screen screen = ClientAccess.zioMinecraft.screen;
+      Screen screen = ClientAccess.zioMinecraft.gui.screen();
       if (!(screen instanceof AbstractContainerScreen) || ((AbstractContainerScreenAccessor)screen).zio$getFocusedSlot() == null) {
 
          this.setTooltipColor(null);

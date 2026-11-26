@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.combat;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.ClientLevelRemoveEntityEvent;
@@ -280,7 +281,7 @@ public class AntiPearlModule extends PlacementModule {
       Predicate<BlockPos> isUnavailable = position -> {
          BlockPos positionArgument = position;
 
-         Vec3 positionCenterSnapshot = positionArgument.getCenter();
+         Vec3 positionCenterSnapshot = Vec3.atCenterOf(positionArgument);
 
          double distance = positionCenterSnapshot.distanceTo(ClientAccess.zioMinecraft.player.getEyePosition());
 
@@ -296,7 +297,7 @@ public class AntiPearlModule extends PlacementModule {
       PacketEvent.Receive event
    ) {
       if (event.getPacket() instanceof ClientboundAddEntityPacket spawnPacket) {
-         if (spawnPacket.getType() == EntityType.ENDER_PEARL) {
+         if (spawnPacket.getType() == EntityTypes.ENDER_PEARL) {
             Vec3 spawnPosition = new Vec3(spawnPacket.getX(), spawnPacket.getY(), spawnPacket.getZ());
             var taskExecutor = ClientAccess.zioMinecraft;
             Runnable processSpawn = () -> {

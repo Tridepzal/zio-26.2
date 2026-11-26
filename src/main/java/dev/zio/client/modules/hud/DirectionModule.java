@@ -27,10 +27,10 @@ public class DirectionModule extends HudWidgetModule {
    private final Setting<Boolean> prefixSetting;
 
    private String formatYawPitch() {
-      Camera cameraForYaw = ClientAccess.zioMinecraft.gameRenderer.getMainCamera();
+      Camera cameraForYaw = ClientAccess.zioMinecraft.gameRenderer.mainCamera();
       float cameraYaw = cameraForYaw.yRot();
       float wrappedYaw = Mth.wrapDegrees(cameraYaw);
-      Camera cameraForPitch = ClientAccess.zioMinecraft.gameRenderer.getMainCamera();
+      Camera cameraForPitch = ClientAccess.zioMinecraft.gameRenderer.mainCamera();
       float pitch = cameraForPitch.xRot();
       Setting<Boolean> preciseOption = this.preciseSetting;
       Boolean precise = preciseOption.getValue();
@@ -45,7 +45,7 @@ public class DirectionModule extends HudWidgetModule {
 
    private String formatDirection() {
       GameRenderer gameRenderer = ClientAccess.zioMinecraft.gameRenderer;
-      Camera camera = gameRenderer.getMainCamera();
+      Camera camera = gameRenderer.mainCamera();
       float cameraYawCapture = camera.yRot();
 
       int sector = RotationManager.getYawSector(cameraYawCapture);

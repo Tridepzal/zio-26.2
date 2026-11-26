@@ -9,6 +9,7 @@
 
 package dev.zio.client.managers;
 
+import com.mojang.blaze3d.GpuFormat;
 import dev.zio.client.ClientAccess;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -29,7 +30,7 @@ public final class RenderTargetRegistry implements ClientAccess {
 
    public static RenderTarget createRenderTarget(String name, int scale) {
       Window window = ClientAccess.zioMinecraft.getWindow();
-      TextureTarget target = new TextureTarget(name, Math.max(1, window.getWidth() / scale), Math.max(1, window.getHeight() / scale), true);
+      TextureTarget target = new TextureTarget(name, Math.max(1, window.getWidth() / scale), Math.max(1, window.getHeight() / scale), true, GpuFormat.RGBA8_UNORM);
       renderTargets.add(new ScaledTarget(target, scale));
       return target;
    }

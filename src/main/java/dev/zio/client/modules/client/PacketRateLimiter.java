@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.client;
 
+import dev.zio.client.utils.network.InteractPacketUtils;
 import dev.zio.client.ClientContext;
 import dev.zio.client.utils.network.ImportantPacket;
 import dev.zio.client.managers.RotationManager;
@@ -120,11 +121,11 @@ public final class PacketRateLimiter {
    }
 
    private static boolean isInteractPacket(Packet packet) {
-      return packet instanceof ServerboundInteractPacket || packet instanceof ServerboundPlayerActionPacket;
+      return InteractPacketUtils.isEntityPacket(packet) || packet instanceof ServerboundPlayerActionPacket;
    }
 
    private static boolean isGlobalPacket(Packet packet) {
-      return packet instanceof ServerboundInteractPacket
+      return InteractPacketUtils.isEntityPacket(packet)
          || packet instanceof ServerboundUseItemPacket
          || packet instanceof ServerboundUseItemOnPacket
          || packet instanceof ServerboundPlayerActionPacket

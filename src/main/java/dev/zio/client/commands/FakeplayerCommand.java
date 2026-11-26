@@ -9,6 +9,7 @@
 
 package dev.zio.client.commands;
 
+import net.minecraft.network.protocol.Packet;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
 import dev.zio.client.events.PacketEvent;
@@ -231,7 +232,7 @@ public final class FakeplayerCommand extends Command {
             this.fakePlayer = null;
          }
 
-         if (event.getPacket() instanceof ServerboundInteractPacket interactionPacket) {
+         if (event.getPacket() instanceof Packet<?> interactionPacket && InteractPacketUtils.isEntityPacket(interactionPacket)) {
             if (InteractPacketUtils.getAction(interactionPacket)
                == InteractPacketUtils.Action.ATTACK) {
                Entity target = InteractPacketUtils.getEntity(interactionPacket);

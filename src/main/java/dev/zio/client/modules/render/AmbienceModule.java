@@ -10,6 +10,7 @@
 package dev.zio.client.modules.render;
 
 
+import dev.zio.client.utils.world.ClientTimeCompat;
 import java.util.function.Predicate;
 import dev.zio.client.ClientAccess;
 import dev.zio.client.ClientContext;
@@ -70,7 +71,7 @@ public class AmbienceModule extends Module {
       this.savedGamma = gammaOption.get();
       if (ClientAccess.zioMinecraft.level != null) {
          this.serverTimeSnapshot = new ServerTimeSnapshot(
-            ClientAccess.zioMinecraft.level.getGameTime(), ClientAccess.zioMinecraft.level.getDayTime()
+            ClientAccess.zioMinecraft.level.getGameTime(), ClientTimeCompat.getDayTime(ClientAccess.zioMinecraft.level)
          );
       } else {
          this.serverTimeSnapshot = null;
@@ -83,7 +84,7 @@ public class AmbienceModule extends Module {
          Setting<BrightnessChoice> brightnessOption = this.brightnessSetting;
          if (brightnessOption.getValue() == AmbienceModule.BrightnessChoice.SCREEN) {
             LevelRenderer levelRenderer = ClientAccess.zioMinecraft.levelRenderer;
-            levelRenderer.allChanged();
+            ClientAccess.zioMinecraft.levelExtractor.allChanged();
          }
       }
    }
@@ -97,7 +98,7 @@ public class AmbienceModule extends Module {
       }
 
       if (this.serverTimeSnapshot != null && ClientAccess.zioMinecraft.level != null) {
-         ClientAccess.zioMinecraft.level.setTimeFromServer(
+         ClientTimeCompat.setTime(ClientAccess.zioMinecraft.level, 
             this.serverTimeSnapshot.gameTime(), this.serverTimeSnapshot.dayTime(), true
          );
       }
@@ -153,7 +154,7 @@ public class AmbienceModule extends Module {
 
          long worldTime = this.getWorldTime();
          DimensionTypeAccessor dimensionType = (DimensionTypeAccessor)(Object)ClientAccess.zioMinecraft.level.dimensionType();
-         ClientAccess.zioMinecraft.level.setTimeFromServer(worldTime, worldTime, false);
+         ClientTimeCompat.setTime(ClientAccess.zioMinecraft.level, worldTime, worldTime, false);
          if (dimensionType != null) {
             dimensionType.zio$setFixedTime(false);
          }
@@ -188,7 +189,7 @@ public class AmbienceModule extends Module {
    public void onBeforeDepthClear(WorldRenderEvent.BeforeDepthClear event) {
       Setting<Boolean> depthOption = this.fieldDepthSetting;
       if (depthOption.getValue()) {
-         this.depthRenderTarget = ClientAccess.zioMinecraft.getMainRenderTarget();
+         this.depthRenderTarget = ClientAccess.zioMinecraft.gameRenderer.mainRenderTarget();
          RenderUtils renderUtils = RenderUtils.INSTANCE;
          renderUtils.fillRect(
             event.getPoseStack(), 0.0F, 0.0F, 0.0F, 0.0F, -1
@@ -274,7 +275,7 @@ public class AmbienceModule extends Module {
             return;
          }
          if (this.serverTimeSnapshot != null && ClientAccess.zioMinecraft.level != null) {
-            ClientAccess.zioMinecraft.level.setTimeFromServer(
+            ClientTimeCompat.setTime(ClientAccess.zioMinecraft.level, 
                this.serverTimeSnapshot.gameTime(), this.serverTimeSnapshot.dayTime(), false
             );
             this.serverTimeSnapshot = null;

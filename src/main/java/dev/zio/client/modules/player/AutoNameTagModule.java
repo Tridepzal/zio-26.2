@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.player;
 
+import net.minecraft.world.entity.EntityTypes;
 import java.util.Set;
 
 import dev.zio.client.ClientAccess;
@@ -156,7 +157,7 @@ public class AutoNameTagModule extends Module {
       super("AutoNameTag", "Will use name tags on nearby entities.", ModuleCategory.PLAYER, new String[0]);
       DefaultedRegistry entityRegistry = BuiltInRegistries.ENTITY_TYPE;
       EntityType[] defaultEntities = new EntityType[1];
-      EntityType witherType = EntityType.WITHER;
+      EntityType witherType = EntityTypes.WITHER;
       defaultEntities[0] = witherType;
       this.entitiesSetting = this.add(new RegistrySetSetting<>("Entities", entityRegistry, (Object[]) defaultEntities));
       ListFilterMode defaultMode = ListFilterMode.WHITELIST;

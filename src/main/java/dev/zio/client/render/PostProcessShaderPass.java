@@ -9,6 +9,7 @@
 
 package dev.zio.client.render;
 
+import dev.zio.client.render.compat.ImmediateDraw;
 import dev.zio.client.managers.RenderStateManager;
 import dev.zio.client.managers.RenderTargetRegistry;
 import dev.zio.client.managers.ShaderRegistry;
@@ -22,9 +23,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.Tesselator;
+import dev.zio.client.render.compat.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import com.mojang.blaze3d.PrimitiveTopology;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -118,7 +119,7 @@ public class PostProcessShaderPass extends BaseShaderPass {
    private void drawFullscreenQuad() {
       Tesselator capturedTesselator = Tesselator.getInstance();
       VertexFormat vertexFormat = DefaultVertexFormat.POSITION;
-      Mode quadMode = Mode.QUADS;
+      PrimitiveTopology quadMode = PrimitiveTopology.QUADS;
       BufferBuilder vertices = capturedTesselator.begin(quadMode, vertexFormat);
 
       vertices.addVertex(-1.0F, -1.0F, 0.0F);
@@ -130,7 +131,7 @@ public class PostProcessShaderPass extends BaseShaderPass {
       vertices.addVertex(1.0F, -1.0F, 0.0F);
       RenderType renderType = ClientRenderTypes.entityShader();
       MeshData mesh = vertices.buildOrThrow();
-      renderType.draw(mesh);
+      ImmediateDraw.draw(renderType, mesh);
    }
 
 }

@@ -9,6 +9,7 @@
 
 package dev.zio.client.modules.combat;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.modules.movement.ElytraFlyModule.InfDurabilityChoice;
 import dev.zio.client.modules.movement.ElytraFlyModule.ModeChoice;
 
@@ -73,7 +74,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -238,7 +239,7 @@ public class AutoArmorModule extends Module {
 
    private static void updateJumpToggle(AutoArmorModule owner) {
       KeyMapping jumpKey = ClientAccess.zioMinecraft.options.keyJump;
-      boolean jumpDown = jumpKey.isDown() && ClientAccess.zioMinecraft.screen == null;
+      boolean jumpDown = jumpKey.isDown() && ClientAccess.zioMinecraft.gui.screen() == null;
 
       if (ClientContext.playerStateTracker.getGroundedTicks() > 1) {
          owner.jumpToggleActive = false;
@@ -269,7 +270,7 @@ public class AutoArmorModule extends Module {
       }
       this.updateNearestAdultPiglinDistance();
       this.updateArmorSafetyState();
-      Screen currentScreen = ClientAccess.zioMinecraft.screen;
+      Screen currentScreen = ClientAccess.zioMinecraft.gui.screen();
 
       if (!this.isArmorScreenAllowed(currentScreen)) return;
       ElapsedTimer delayTimer = this.swapDelayTimer;
@@ -418,8 +419,8 @@ public class AutoArmorModule extends Module {
       DataComponentType<Equippable> equippableType = DataComponents.EQUIPPABLE;
       Object equippableComponent = stack.get(equippableType);
       if (equippableComponent instanceof Equippable equippable) {
-         EntityType playerType = EntityType.PLAYER;
-         if (equippable.canBeEquippedBy(playerType)) {
+         EntityType playerType = EntityTypes.PLAYER;
+         if (equippable.canBeEquippedBy(playerType.builtInRegistryHolder())) {
             if (!(stack.getItem() instanceof BlockItem)) {
                EquipmentSlot equipmentSlot = equippable.slot();
                int equipmentIndex = equipmentSlot.getIndex();
@@ -540,8 +541,8 @@ public class AutoArmorModule extends Module {
                   }
 
                   ClientContext.taskScheduler.scheduleRotationTask(() -> {
-                     InventoryUtils.clickSlot(0, 0, ClickType.PICKUP);
-                     InventoryUtils.clickSlot(0, 0, ClickType.PICKUP);
+                     InventoryUtils.clickSlot(0, 0, ContainerInput.PICKUP);
+                     InventoryUtils.clickSlot(0, 0, ContainerInput.PICKUP);
                   }, 0);
                }
             }

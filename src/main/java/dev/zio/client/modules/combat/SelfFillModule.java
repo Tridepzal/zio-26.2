@@ -294,7 +294,7 @@ public class SelfFillModule extends Module {
          double nearestDistanceSquared = 999.0D;
          for (BlockPos position : positions) {
             Vec3 playerPosition = ClientAccess.zioMinecraft.player.position();
-            Vec3 center = position.getCenter();
+            Vec3 center = Vec3.atCenterOf(position);
             double distanceSquared = playerPosition.distanceToSqr(center);
             if (distanceSquared < nearestDistanceSquared) {
                nearestPosition = position;
@@ -476,7 +476,7 @@ public class SelfFillModule extends Module {
                      float[] rotation = initialRotation;
                      if (this.obstructionPosition != null) {
                         if (this.rotateSetting.getValue()) {
-                           Vec3 targetCenter = this.obstructionPosition.getCenter();
+                           Vec3 targetCenter = Vec3.atCenterOf(this.obstructionPosition);
 
                            rotation = RotationManager.getRotationsToPosition(
                               targetCenter

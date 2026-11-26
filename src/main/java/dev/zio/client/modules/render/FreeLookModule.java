@@ -97,10 +97,10 @@ public class FreeLookModule extends Module {
       LocalPlayer previousPitchPlayer = ClientAccess.zioMinecraft.player;
       Vector2f previousPitchRotation = this.cameraRotation;
       previousPitchBobPlayer.xBobO = pitchBobPlayer.xBob = previousPitchPlayer.xRotO = previousPitchRotation.y();
-      Camera camera = ClientAccess.zioMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.zioMinecraft.gameRenderer.mainCamera();
       ClientLevel level = ClientAccess.zioMinecraft.level;
       LocalPlayer cameraPlayer = ClientAccess.zioMinecraft.player;
-      camera.setup(level, cameraPlayer, false, false, 1.0F);
+      camera.update(ClientAccess.zioMinecraft.getDeltaTracker());
    }
 
    public float getCameraDistanceOffset() {

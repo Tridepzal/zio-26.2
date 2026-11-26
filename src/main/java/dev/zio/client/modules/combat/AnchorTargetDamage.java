@@ -38,7 +38,7 @@ public record AnchorTargetDamage(
 
          double validationRange = (module.targetRangeSetting.getValue()).floatValue();
          if (!AnchorTargetDamage.isInvalidTarget(candidate, validationRange)) {
-            Vec3 explosionPositionSnapshot = position.getCenter();
+            Vec3 explosionPositionSnapshot = Vec3.atCenterOf(position);
             AABB boundsSnapshot = candidate.getBoundingBox();
 
             BlockPos ignoredBaseSnapshot = !module.isAnchorBlock(position)

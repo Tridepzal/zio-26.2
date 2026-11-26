@@ -51,7 +51,7 @@ public class CreateTradePanel extends Panel implements ClientAccess {
          editorScreen.setParentScreen(
             this.managerScreen
          );
-         ClientAccess.zioMinecraft.setScreen(editorScreen);
+         ClientAccess.zioMinecraft.gui.setScreen(editorScreen);
       }
    }
 

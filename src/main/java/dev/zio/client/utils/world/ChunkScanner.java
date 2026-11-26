@@ -134,9 +134,9 @@ public class ChunkScanner implements ClientAccess {
                   throw new MatchException(extractionFailure.toString(), extractionFailure);
                }
 
-               ChunkPos copiedChunkPosition = new ChunkPos(extractedChunkPosition.x, extractedChunkPosition.z);
-               int chunkZ = copiedChunkPosition.z;
-               int chunkX = copiedChunkPosition.x;
+               ChunkPos copiedChunkPosition = new ChunkPos(extractedChunkPosition.x(), extractedChunkPosition.z());
+               int chunkZ = copiedChunkPosition.z();
+               int chunkX = copiedChunkPosition.x();
                ClientLevel level = ClientAccess.zioMinecraft.level;
                LevelChunk chunk = level.getChunk(chunkX, chunkZ);
                this.dispatch(() -> this.chunkUnloadCallback.accept(copiedChunkPosition, chunk));

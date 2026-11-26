@@ -316,7 +316,7 @@ public final class BlockInteractionUtils implements ClientAccess {
 
       boolean requiresSneak = requiresSneakForInteraction(neighborSnapshot);
       if (hitPosition == null) {
-         hitPosition = position.getCenter().add(
+         hitPosition = Vec3.atCenterOf(position).add(
             Vec3.atLowerCornerOf(direction.getUnitVec3i()).scale(MathConstants.HALF)
          );
       }
@@ -463,8 +463,7 @@ public final class BlockInteractionUtils implements ClientAccess {
       MultiPlayerGameMode gameModeSnapshot = ClientAccess.zioMinecraft.gameMode;
       LocalPlayer playerSnapshot = ClientAccess.zioMinecraft.player;
       EntityHitResult hitResultSnapshot = new EntityHitResult(entity);
-      gameModeSnapshot.interactAt(playerSnapshot, entity, hitResultSnapshot, hand);
-      ClientAccess.zioMinecraft.gameMode.interact(ClientAccess.zioMinecraft.player, entity, hand);
+      gameModeSnapshot.interact(playerSnapshot, entity, hitResultSnapshot, hand);
       ClientAccess.zioMinecraft.player.swing(hand);
    }
 
@@ -681,7 +680,7 @@ public final class BlockInteractionUtils implements ClientAccess {
       }
 
       if (hitPosition == null) {
-         hitPosition = position.getCenter().add(
+         hitPosition = Vec3.atCenterOf(position).add(
             Vec3.atLowerCornerOf(direction.getUnitVec3i()).scale(MathConstants.HALF)
          );
       }
@@ -718,8 +717,8 @@ public final class BlockInteractionUtils implements ClientAccess {
          directions.remove(Direction.UP);
       }
 
-      double deltaX = (ClientAccess.zioMinecraft.player.getEyePosition().x) - position.getCenter().x;
-      double deltaZ = (ClientAccess.zioMinecraft.player.getEyePosition().z) - position.getCenter().z;
+      double deltaX = (ClientAccess.zioMinecraft.player.getEyePosition().x) - Vec3.atCenterOf(position).x;
+      double deltaZ = (ClientAccess.zioMinecraft.player.getEyePosition().z) - Vec3.atCenterOf(position).z;
       if (deltaX > MathConstants.HALF) {
          directions.remove(Direction.WEST);
       } else if (deltaX < -MathConstants.HALF) {

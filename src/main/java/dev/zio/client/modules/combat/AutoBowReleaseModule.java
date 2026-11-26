@@ -53,7 +53,7 @@ public class AutoBowReleaseModule extends Module {
          return;
       }
       if (!this.hasArrowAccess()
-         || ClientAccess.zioMinecraft.screen != null) {
+         || ClientAccess.zioMinecraft.gui.screen() != null) {
          return;
       }
 

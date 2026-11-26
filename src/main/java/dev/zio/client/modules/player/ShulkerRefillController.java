@@ -57,7 +57,7 @@ public class ShulkerRefillController extends ChestStealerController {
       }
 
       ArrayList<ItemStack> contentStacks = new ArrayList<>();
-      for (ItemStack contentStack : contents.nonEmptyItems()) {
+      for (ItemStack contentStack : contents.nonEmptyItemCopyStream().toList()) {
          contentStacks.add(contentStack);
       }
 
@@ -123,7 +123,7 @@ public class ShulkerRefillController extends ChestStealerController {
          this.pendingClose = false;
          return;
       }
-      if (!InventoryUtils.isEnderChestScreen(ClientAccess.zioMinecraft.screen)) {
+      if (!InventoryUtils.isEnderChestScreen(ClientAccess.zioMinecraft.gui.screen())) {
          this.restoreSelectedSlot();
          return;
       }

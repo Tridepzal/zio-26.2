@@ -9,6 +9,7 @@
 
 package dev.zio.client.commands;
 
+import dev.zio.client.utils.chat.ChatFormattingCompat;
 import dev.zio.client.ClientContext;
 import dev.zio.client.utils.collections.NamedRegistryEntry;
 import dev.zio.client.render.ColorUtils;
@@ -77,10 +78,10 @@ public final class ModuleCommand extends Command {
             Integer stateColor;
             if (moduleForState.isToggled()) {
                ChatFormatting enabledColor = ChatFormatting.GREEN;
-               stateColor = enabledColor.getColor();
+               stateColor = ChatFormattingCompat.getColor(enabledColor);
             } else {
                ChatFormatting disabledColor = ChatFormatting.RED;
-               stateColor = disabledColor.getColor();
+               stateColor = ChatFormattingCompat.getColor(disabledColor);
             }
 
             return stateColor;

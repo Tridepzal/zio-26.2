@@ -37,7 +37,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -65,7 +65,7 @@ public class ShulkerReturnController extends ChestStealerController {
    }
 
    public void onContainerSlotUpdate(int containerId, ItemStack stack) {
-      Screen screen = ClientAccess.zioMinecraft.screen;
+      Screen screen = ClientAccess.zioMinecraft.gui.screen();
       if (!InventoryUtils.isEnderChestScreen(screen)) {
          if (containerId == ClientAccess.zioMinecraft.player.inventoryMenu.containerId) {
             for (TrackedShulker trackedShulker : this.trackedShulkers) {
@@ -80,7 +80,7 @@ public class ShulkerReturnController extends ChestStealerController {
    public void onInventoryMouseClick(
       MultiPlayerGameModeHandleInventoryMouseClickEvent event
    ) {
-      Screen screen = ClientAccess.zioMinecraft.screen;
+      Screen screen = ClientAccess.zioMinecraft.gui.screen();
       if (InventoryUtils.isEnderChestScreen(screen)
          && !this.handlingReturnClick) {
          AbstractContainerMenu menu = ClientAccess.zioMinecraft.player.containerMenu;
@@ -94,17 +94,17 @@ public class ShulkerReturnController extends ChestStealerController {
             ItemStack clickedStack = slot.getItem();
             TagKey shulkerTag = ItemTags.SHULKER_BOXES;
             if (clickedStack.is(shulkerTag)) {
-               if (event.getClickType() == ClickType.SWAP) {
+               if (event.getClickType() == ContainerInput.SWAP) {
                   if (event.getButton() < (9)) {
                      this.pendingShulkers.add(trackedShulker);
                   }
                }
 
-               if (event.getClickType() == ClickType.QUICK_MOVE) {
+               if (event.getClickType() == ContainerInput.QUICK_MOVE) {
                   this.pendingShulkers.add(trackedShulker);
                }
 
-               if (event.getClickType() == ClickType.PICKUP) {
+               if (event.getClickType() == ContainerInput.PICKUP) {
                   this.pendingShulkers.poll();
                }
 
@@ -148,7 +148,7 @@ public class ShulkerReturnController extends ChestStealerController {
          Direction direction = (Direction)BlockInteractionUtils.getStrictDirectionsOrFallback(position, fallbackDirection).getFirst();
 
          double hitOffset = 0.5D;
-         BlockHitResult hitResult = new BlockHitResult(position.getCenter().relative(direction, hitOffset), direction, position, false);
+         BlockHitResult hitResult = new BlockHitResult(Vec3.atCenterOf(position).relative(direction, hitOffset), direction, position, false);
          ClientAccess.zioMinecraft.player.closeContainer();
          InteractionHand interactionHand = InteractionHand.MAIN_HAND;
          PacketSender.sendUseItemOn(interactionHand, hitResult);
@@ -180,7 +180,7 @@ public class ShulkerReturnController extends ChestStealerController {
          BlockPos candidate = blockEntity.getBlockPos();
          LocalPlayer player = ClientAccess.zioMinecraft.player;
          Vec3 eyePosition = player.getEyePosition();
-         Vec3 center = candidate.getCenter();
+         Vec3 center = Vec3.atCenterOf(candidate);
          double distance = eyePosition.distanceTo(center);
          if (distance <= 5.0D && distance < nearestDistance) {
             nearestDistance = distance;
@@ -193,13 +193,13 @@ public class ShulkerReturnController extends ChestStealerController {
    private boolean isWithinReopenRange(BlockPos position) {
       LocalPlayer player = ClientAccess.zioMinecraft.player;
       Vec3 eyePosition = player.getEyePosition();
-      Vec3 center = position.getCenter();
+      Vec3 center = Vec3.atCenterOf(position);
       return eyePosition.distanceTo(center) <= 5.0D;
    }
 
    public void tick() {
       this.returnedThisTick = false;
-      Screen screen = ClientAccess.zioMinecraft.screen;
+      Screen screen = ClientAccess.zioMinecraft.gui.screen();
       if (!InventoryUtils.isEnderChestScreen(screen)) {
          this.leftEnderChest = true;
          while (!this.pendingShulkers.isEmpty()) {

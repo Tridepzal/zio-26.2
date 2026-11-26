@@ -9,6 +9,7 @@
 
 package dev.zio.client.gui.registry;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.zio.client.gui.panels.Panel;
 import dev.zio.client.render.GuiDrawUtils;
 import dev.zio.client.gui.components.ComponentFlag;
@@ -225,13 +226,13 @@ class RegistryEntryComponent<E> extends ButtonComponent {
 
    private static ItemStack createIconStack(Identifier identifier, Object entry) {
       if (entry instanceof EntityType entityType) {
-         if (entityType == EntityType.ITEM) {
+         if (entityType == EntityTypes.ITEM) {
             return Items.STICK.getDefaultInstance();
          }
 
-         SpawnEggItem spawnEgg = SpawnEggItem.byId(entityType);
-         if (spawnEgg != null) {
-            return spawnEgg.getDefaultInstance();
+         java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.item.Item>> spawnEgg = SpawnEggItem.byId(entityType);
+         if (spawnEgg.isPresent()) {
+            return spawnEgg.get().value().getDefaultInstance();
          }
       }
 

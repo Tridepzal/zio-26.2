@@ -9,6 +9,11 @@
 
 package dev.zio.mixin;
 
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import dev.zio.client.modules.render.ViewModelModule;
+import dev.zio.client.modules.render.ZoomModule;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import dev.zio.client.events.CameraSetupEvent;
@@ -65,6 +70,8 @@ public abstract class CameraMixin {
    private float eyeHeightOld;
    @Shadow
    private Entity entity;
+   @Shadow
+   private boolean detached;
    @Shadow
    @Final
    private EnvironmentAttributeProbe attributeProbe;
@@ -138,10 +145,46 @@ public abstract class CameraMixin {
       }
    }
 
-   @ModifyArgs(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V"))
+   // Freecam/ViewClip: treat the camera as a spectator for smart culling (was LevelRenderer#renderLevel).
+   @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z"))
+   private boolean applyCameraSpectatorOverride(boolean originalSpectator) {
+      FreecamModule freecamModule = ClientContext.getModule(FreecamModule.class);
+      ViewClipModule viewClipModule = ClientContext.getModule(ViewClipModule.class);
+      return freecamModule != null && freecamModule.isToggled()
+         || viewClipModule != null && viewClipModule.isToggled() && this.detached
+         || originalSpectator;
+   }
+
+   // NoRender blindness: keep the sky visible (was LevelRenderer#doesMobEffectBlockSky).
+   @Inject(method = "extractRenderState", at = @At("TAIL"))
+   private void suppressSkyBlindness(CameraRenderState cameraState, float partialTicks, CallbackInfo callback) {
+      NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+      if (noRenderModule != null && noRenderModule.isToggled() && noRenderModule.blindnessSetting.getValue()) {
+         cameraState.entityRenderState.doesMobEffectBlockSky = false;
+      }
+   }
+
+   // Was GameRenderer#getFov(camera, partialTick, false): the hand/HUD FOV now lives in Camera.
+   @ModifyReturnValue(method = "calculateHudFov", at = @At("RETURN"))
+   private float applyZoomAndViewModelFov(float originalFov) {
+      ZoomModule zoom = ClientContext.getModule(ZoomModule.class);
+      ViewModelModule viewmodel = ClientContext.getModule(ViewModelModule.class);
+      if (zoom == null || viewmodel == null) {
+         return originalFov;
+      }
+
+      float zoomScale = 1.0F - zoom.getZoomBlend();
+      return viewmodel.isToggled() && viewmodel.viewModelFovSetting.getValue()
+         ? (viewmodel.fovAmountSetting.getValue()).intValue() * zoomScale
+         : originalFov * zoomScale;
+   }
+
+   // Camera#setup was replaced by Camera#alignWithEntity in 26.1.
+   @ModifyArgs(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V"))
    private void modifySetupPosition(
-      Args args, @Local(argsOnly = true) Entity entity, @Local(argsOnly = true) float partialTick
+      Args args, @Local(argsOnly = true) float partialTick
    ) {
+      Entity entity = this.entity;
       CameraSetupEvent event = new CameraSetupEvent(
          entity,
          partialTick,
@@ -161,7 +204,7 @@ public abstract class CameraMixin {
       }
    }
 
-   @ModifyArgs(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V"))
+   @ModifyArgs(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V"))
    private void applyCameraSetupRotations(Args arguments) {
       if (elytrafly.isToggled()
          && elytrafly.modeSetting.getValue() == ElytraFlyModule.ModeChoice.BOUNCE
@@ -183,10 +226,9 @@ public abstract class CameraMixin {
       }
    }
 
-   @Inject(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V", ordinal = 1, shift = Shift.AFTER))
-   public void applyFreeLookRotation(
-      Level level, Entity cameraEntity, boolean detached, boolean mirrored, float partialTick, CallbackInfo callback
-   ) {
+   @Inject(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V", ordinal = 1, shift = Shift.AFTER))
+   public void applyFreeLookRotation(float partialTick, CallbackInfo callback) {
+      Entity cameraEntity = this.entity;
       if (!freecam.isToggled() && freelook.isToggled() && cameraEntity instanceof EntityMotionAccess motionAccess) {
          this.setRotation(motionAccess.getCameraYaw(), motionAccess.getCameraPitch());
       }

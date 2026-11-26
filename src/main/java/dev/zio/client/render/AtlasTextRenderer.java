@@ -9,11 +9,12 @@
 
 package dev.zio.client.render;
 
+import dev.zio.client.utils.chat.ChatFormattingCompat;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import com.mojang.blaze3d.PrimitiveTopology;
 import dev.zio.client.ClientContext;
 import dev.zio.client.modules.client.FontsModule;
 import dev.zio.client.settings.options.FontsStyleChoice;
@@ -24,8 +25,8 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+import dev.zio.client.render.compat.MultiBufferSource;
+import dev.zio.client.render.compat.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -41,7 +42,7 @@ public final class AtlasTextRenderer {
 
    static {
       for (ChatFormatting format : ChatFormatting.values()) {
-         FORMATTING_CODES.put(format.getChar(), format);
+         FORMATTING_CODES.put(ChatFormattingCompat.getChar(format), format);
       }
    }
 
@@ -138,7 +139,7 @@ public final class AtlasTextRenderer {
          poses.translate(FontRenderer.getTranslate(), FontRenderer.getShift(), 0.0F);
          poses.scale(ATLAS_SCALE, ATLAS_SCALE, 1.0F);
          if (!glyphMesh.isBuilding()) {
-            glyphMesh.begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            glyphMesh.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
          }
          boolean formattingCode = false;
          for (char character : text.toCharArray()) {
@@ -147,8 +148,8 @@ public final class AtlasTextRenderer {
                ChatFormatting format = FORMATTING_CODES.get(Character.toLowerCase(character));
                if (format == null || format == ChatFormatting.RESET) {
                   color = baseColor;
-               } else if (format.getColor() != null) {
-                  color = format.getColor();
+               } else if (ChatFormattingCompat.getColor(format) != null) {
+                  color = ChatFormattingCompat.getColor(format);
                }
             } else if (character == '\u00a7') {
                formattingCode = true;

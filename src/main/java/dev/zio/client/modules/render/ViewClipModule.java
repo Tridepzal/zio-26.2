@@ -50,7 +50,7 @@ public class ViewClipModule extends Module {
       if (!enabled) {
          return;
       }
-      Camera camera = ClientAccess.zioMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.zioMinecraft.gameRenderer.mainCamera();
       if (!camera.isDetached()) {
          return;
       }
@@ -89,7 +89,7 @@ public class ViewClipModule extends Module {
       float difference = this.scrollTargetOffset - this.scrollOffset;
       double exponent = -1e+01F * frameFactor;
       this.scrollOffset = currentOffset + difference * (1.0F - (float)Math.exp(exponent));
-      Camera camera = ClientAccess.zioMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.zioMinecraft.gameRenderer.mainCamera();
       if (camera.isDetached()) {
          ClampedInterpolatedFloat animation = this.clipAnimation;
          animation.setTarget(true);

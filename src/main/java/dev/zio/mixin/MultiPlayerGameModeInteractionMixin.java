@@ -48,7 +48,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -82,7 +82,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    private int destroyDelay;
 
    @Shadow
-   public abstract void handleInventoryMouseClick(int containerId, int slotId, int mouseButton, ClickType clickType, Player actingPlayer);
+   public abstract void handleContainerInput(int containerId, int slotId, int mouseButton, ContainerInput clickType, Player actingPlayer);
 
    @Shadow
    protected abstract void startPrediction(ClientLevel level, PredictiveAction action);
@@ -115,15 +115,15 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
       }
    }
 
-   @Inject(method = "handleInventoryMouseClick", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "handleContainerInput", at = @At("HEAD"), cancellable = true)
    public void applyInventoryClickTweaks(
-      int containerId, int slotId, int mouseButton, ClickType clickType, Player actingPlayer, CallbackInfo callback
+      int containerId, int slotId, int mouseButton, ContainerInput clickType, Player actingPlayer, CallbackInfo callback
    ) {
       if (inventoryTweaksModule.isToggled()) {
          AbstractContainerMenu menu = actingPlayer.containerMenu;
          if (inventoryTweaksModule.fastArmorSetting.getValue()
             && mouseButton == 1
-            && clickType == ClickType.QUICK_MOVE) {
+            && clickType == ContainerInput.QUICK_MOVE) {
             Slot clickedSlot = menu.getSlot(slotId);
             if (clickedSlot.getItem().has(DataComponents.EQUIPPABLE) || clickedSlot.getItem().is(Items.ELYTRA)) {
                InventoryUtils.swapSlotsWithPickup(
@@ -140,7 +140,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
 
          if (inventoryTweaksModule.xCarryTweaksSetting.getValue()
             && mouseButton == 1
-            && clickType == ClickType.QUICK_MOVE
+            && clickType == ContainerInput.QUICK_MOVE
             && slotId > 4
             && menu instanceof InventoryMenu) {
             for (int craftingSlotIndex = 0;
@@ -154,18 +154,18 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
                   .getItems()
                   .get(craftingSlotIndex);
                if (craftingStack.isEmpty()) {
-                  this.handleInventoryMouseClick(
+                  this.handleContainerInput(
                      containerId,
                      slotId,
                      0,
-                     ClickType.PICKUP,
+                     ContainerInput.PICKUP,
                      ClientAccess.zioMinecraft.player
                   );
-                  this.handleInventoryMouseClick(
+                  this.handleContainerInput(
                      containerId,
                      craftingSlotIndex + 1,
                      0,
-                     ClickType.PICKUP,
+                     ContainerInput.PICKUP,
                      ClientAccess.zioMinecraft.player
                   );
                   callback.cancel();
@@ -213,7 +213,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    }
 
    // Mojang leaves the use-on packet prediction lambda unnamed.
-   @ModifyReturnValue(method = "method_41933(Lorg/apache/commons/lang3/mutable/MutableObject;Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;I)Lnet/minecraft/network/protocol/Packet;", at = @At("RETURN"))
+   @ModifyReturnValue(method = "lambda$useItemOn$0(Lorg/apache/commons/lang3/mutable/MutableObject;Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;I)Lnet/minecraft/network/protocol/Packet;", at = @At("RETURN"))
    private Packet<?> markImportantUseItemOnPacket(
       Packet<?> packet, @Local(argsOnly = true) LocalPlayer actingPlayer
    ) {
@@ -224,7 +224,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    }
 
    // Mojang leaves the use-item packet prediction lambda unnamed.
-   @Inject(method = "method_41929(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/player/Player;Lorg/apache/commons/lang3/mutable/MutableObject;I)Lnet/minecraft/network/protocol/Packet;", at = @At("TAIL"))
+   @Inject(method = "lambda$useItem$0(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/player/Player;Lorg/apache/commons/lang3/mutable/MutableObject;I)Lnet/minecraft/network/protocol/Packet;", at = @At("TAIL"))
    private void markImportantUseItemPacket(
       InteractionHand hand, Player actingPlayer, MutableObject result, int sequence, CallbackInfoReturnable<Packet<?>> callback, @Local ServerboundUseItemPacket packet
    ) {
@@ -297,7 +297,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    }
 
    // Mojang leaves the use-item packet prediction lambda unnamed.
-   @ModifyExpressionValue(method = "method_41929(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/player/Player;Lorg/apache/commons/lang3/mutable/MutableObject;I)Lnet/minecraft/network/protocol/Packet;", at = @At(value = "NEW", target = "(Lnet/minecraft/world/InteractionHand;IFF)Lnet/minecraft/network/protocol/game/ServerboundUseItemPacket;"))
+   @ModifyExpressionValue(method = "lambda$useItem$0(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/player/Player;Lorg/apache/commons/lang3/mutable/MutableObject;I)Lnet/minecraft/network/protocol/Packet;", at = @At(value = "NEW", target = "(Lnet/minecraft/world/InteractionHand;IFF)Lnet/minecraft/network/protocol/game/ServerboundUseItemPacket;"))
    private ServerboundUseItemPacket modifyPredictedUseItemPacket(ServerboundUseItemPacket packet) {
       GameModeUseItemPacketEvent event = new GameModeUseItemPacketEvent(packet);
       ClientAccess.eventBus.post(
@@ -314,7 +314,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    }
 
    // Mojang leaves the block-break prediction lambda unnamed.
-   @ModifyExpressionValue(method = "method_41930(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;I)Lnet/minecraft/network/protocol/Packet;", at = @At(value = "CONSTANT", args = "floatValue=1.0"), require = 0)
+   @ModifyExpressionValue(method = "lambda$startDestroyBlock$1(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;I)Lnet/minecraft/network/protocol/Packet;", at = @At(value = "CONSTANT", args = "floatValue=1.0"), require = 0)
    private float modifyPredictedBlockDamageThreshold(float originalThreshold) {
       return autoToolModule.isBlockDamageOverrideActive()
          ? autoToolModule.blockDamageSetting.getValue()

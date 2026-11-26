@@ -9,6 +9,7 @@
 
 package dev.zio.client.render;
 
+import dev.zio.client.render.compat.SharedBuffers;
 import dev.zio.client.ClientAccess;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -20,19 +21,23 @@ import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import dev.zio.client.render.compat.Tesselator;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.math.Axis;
 import dev.zio.mixin.GameRendererAccessor;
+import dev.zio.client.render.compat.FeatureRendering;
+import dev.zio.client.render.compat.ImmediateDraw;
+import net.minecraft.client.renderer.SubmitNodeStorage;
+import org.joml.Vector4f;
 import java.awt.Color;
-import java.util.OptionalInt;
+import java.util.Optional;
 import net.minecraft.client.Camera;
 import net.minecraft.client.gui.Font.DisplayMode;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+import dev.zio.client.render.compat.MultiBufferSource;
+import dev.zio.client.render.compat.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -58,7 +63,7 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static BufferSource getEntityBuffers() {
-      return ClientAccess.zioMinecraft.renderBuffers().bufferSource();
+      return SharedBuffers.bufferSource();
    }
 
    public static void setLineSmoothing(boolean enabled) {
@@ -89,13 +94,13 @@ public final class RenderUtils implements ClientAccess {
    ) {
       EntityRenderDispatcher dispatcher = ClientAccess.zioMinecraft.getEntityRenderDispatcher();
       Vec3 cameraPosition = ClientAccess.zioMinecraft.gameRenderer
-         .getMainCamera()
+         .mainCamera()
          .position();
       double entityX = Mth.lerp(partialTick, entity.xOld, entity.getX());
       double entityY = Mth.lerp(partialTick, entity.yOld, entity.getY());
       double entityZ = Mth.lerp(partialTick, entity.zOld, entity.getZ());
       EntityRenderState renderState = dispatcher.extractEntity(entity, partialTick);
-      CameraRenderState cameraRenderState = ClientAccess.zioMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+      CameraRenderState cameraRenderState = ClientAccess.zioMinecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
       dispatcher.submit(
          renderState,
          cameraRenderState,
@@ -103,12 +108,18 @@ public final class RenderUtils implements ClientAccess {
          entityY - cameraPosition.y,
          entityZ - cameraPosition.z,
          poses,
-         ClientAccess.zioMinecraft.gameRenderer.getSubmitNodeStorage()
+         getLevelSubmitNodeStorage()
       );
    }
 
+   private static final SubmitNodeStorage ZIO_SUBMIT_NODES = new SubmitNodeStorage();
+
+   public static SubmitNodeStorage getLevelSubmitNodeStorage() {
+      return ZIO_SUBMIT_NODES;
+   }
+
    public static void clearColor(RenderTarget target, Color color) {
-      int clearColor = ARGB.color(0, color.getRed(), color.getGreen(), color.getBlue());
+      Vector4f clearColor = new Vector4f(color.getRed() / 255.0F, color.getGreen() / 255.0F, color.getBlue() / 255.0F, 0.0F);
       RenderSystem.getDevice().createCommandEncoder().clearColorTexture(target.getColorTexture(), clearColor);
    }
 
@@ -118,7 +129,7 @@ public final class RenderUtils implements ClientAccess {
 
    public static void translateToCamera(PoseStack poses, Vec3 position) {
       Vec3 cameraPosition = ClientAccess.zioMinecraft.gameRenderer
-         .getMainCamera()
+         .mainCamera()
          .position();
       double relativeX = position.x - cameraPosition.x;
       double relativeY = position.y - cameraPosition.y;
@@ -165,7 +176,7 @@ public final class RenderUtils implements ClientAccess {
       inverseViewBobbing = true;
       if (ClientAccess.zioMinecraft.options.bobView().get()) {
          ((GameRendererAccessor)ClientAccess.zioMinecraft.gameRenderer)
-            .zio$bobView(poses, partialTick);
+            .zio$bobView(ClientAccess.zioMinecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState, poses);
       }
 
       inverseViewBobbing = false;
@@ -176,13 +187,13 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void blitToMain(RenderTarget target, RenderPipeline pipeline, FilterMode filter) {
-      GpuTextureView outputTexture = ClientAccess.zioMinecraft.getMainRenderTarget().getColorTextureView();
+      GpuTextureView outputTexture = ClientAccess.zioMinecraft.gameRenderer.mainRenderTarget().getColorTextureView();
 
-      try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit render target", outputTexture, OptionalInt.empty())) {
+      try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit render target", outputTexture, Optional.empty())) {
          renderPass.setPipeline(pipeline);
          RenderSystem.bindDefaultUniforms(renderPass);
          renderPass.bindTexture("InSampler", target.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(filter));
-         renderPass.draw(0, 3);
+         renderPass.draw(3, 1, 0, 0);
       }
    }
 
@@ -241,12 +252,12 @@ public final class RenderUtils implements ClientAccess {
          bottom = previousTop;
       }
 
-      BufferBuilder vertices = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+      BufferBuilder vertices = Tesselator.getInstance().begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
       vertices.addVertex(poses.last().pose(), left, bottom, z).setColor(color);
       vertices.addVertex(poses.last().pose(), right, bottom, z).setColor(color);
       vertices.addVertex(poses.last().pose(), right, top, z).setColor(color);
       vertices.addVertex(poses.last().pose(), left, top, z).setColor(color);
-      ClientRenderTypes.gui().draw(vertices.buildOrThrow());
+      ImmediateDraw.draw(ClientRenderTypes.gui(), vertices.buildOrThrow());
    }
 
    public void fillRect(
@@ -326,7 +337,7 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void clearDepth(RenderTarget target) {
-      RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(target.getDepthTexture(), 1.0);
+      RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(target.getDepthTexture(), RenderSystem.DEFAULT_DEPTH_CLEAR_VALUE);
    }
 
    protected void drawVerticalLine(
@@ -344,8 +355,8 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public void flushEntities() {
-      ClientAccess.zioMinecraft.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
-      ClientAccess.zioMinecraft.renderBuffers().bufferSource().endBatch();
+      FeatureRendering.render(getLevelSubmitNodeStorage());
+      SharedBuffers.bufferSource().endBatch();
    }
 
    public static int[] getRenderColor() {
@@ -362,13 +373,13 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void applyCameraRotation(PoseStack poses) {
-      Camera camera = ClientAccess.zioMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.zioMinecraft.gameRenderer.mainCamera();
       poses.mulPose(Axis.XP.rotationDegrees(camera.xRot()));
       poses.mulPose(Axis.YP.rotationDegrees(camera.yRot() + 180.0F));
    }
 
    public static void applyCameraRotation(Matrix4f matrix) {
-      Camera camera = ClientAccess.zioMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.zioMinecraft.gameRenderer.mainCamera();
       matrix.rotate(Axis.XP.rotationDegrees(camera.xRot()));
       matrix.rotate(Axis.YP.rotationDegrees(camera.yRot() + 180.0F));
    }

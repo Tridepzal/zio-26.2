@@ -9,7 +9,7 @@
 
 package dev.zio.mixin;
 
-import com.viaversion.viafabricplus.protocoltranslator.ProtocolTranslator;
+import com.viaversion.viafabricplus.protocoltranslator.ProtocolTranslationImpl;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import dev.zio.client.integrations.ProtocolVersionAccess;
 import dev.zio.client.integrations.ProtocolCompatibility;
@@ -21,20 +21,20 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
-@Mixin(ProtocolTranslator.class)
+@Mixin(ProtocolTranslationImpl.class)
 public class ProtocolTranslatorMixin {
    @Shadow(remap = false)
-   private static ProtocolVersion targetVersion;
+   private ProtocolVersion targetVersion;
 
    @Inject(method = "setTargetVersion(Lcom/viaversion/viaversion/api/protocol/version/ProtocolVersion;Z)V", at = @At("HEAD"), remap = false)
-   private static void syncTargetProtocolVersion(
+   private void syncTargetProtocolVersion(
       ProtocolVersion version, boolean ignoredProtocolFlag, CallbackInfo callback
    ) {
       ProtocolCompatibility.setTargetVersion((ProtocolVersionAccess)version);
    }
 
-   @Inject(method = "<clinit>", at = @At("TAIL"))
-   private static void initializeTargetProtocolVersion(CallbackInfo callback) {
+   @Inject(method = "<init>", at = @At("TAIL"), remap = false)
+   private void initializeTargetProtocolVersion(CallbackInfo callback) {
       ProtocolCompatibility.setTargetVersion((ProtocolVersionAccess)targetVersion);
    }
 }
